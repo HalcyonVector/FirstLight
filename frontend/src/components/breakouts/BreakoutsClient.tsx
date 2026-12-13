@@ -39,8 +39,9 @@ export function BreakoutsClient() {
         Every refresh looks for small repositories (under 5k stars, under a year old) whose stars this
         week are at least 2.5× their own weekly average. Each one becomes a dated call. A call comes
         true if the repo reaches the weekly top {rec?.hit_rank ?? 25} within {rec?.window_days ?? 30} days.
-        Each call also gets odds from a model trained on every past breakout we tracked, and the odds are
-        scored too.
+        {data && !data.model
+          ? "Calls will also get odds once enough past breakouts have played out to train a model on."
+          : "Each call also gets odds from a model trained on every past breakout we tracked, and the odds are scored too."}
       </p>
 
       <div className="strip">

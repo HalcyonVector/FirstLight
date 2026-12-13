@@ -19,6 +19,7 @@ from app.services.trend_service import (
     acceleration,
     classify_lifecycle,
     is_breakout_candidate,
+    weekly_average,
 )
 from app.workers.explainers import load_call_model
 
@@ -27,8 +28,10 @@ logger = logging.getLogger(__name__)
 
 async def _growth_rows(session: AsyncSession, today: date) -> list[dict]:
     """
-    Per repo: stars gained in the last 7 days and the weekly average over the
-    3 weeks before. prior_avg is None with under a week of earlier history.
+    Per repo: stars gained in the last 7 days and the weekly average over up to
+    3 weeks before. A day counts only if the day before it was stored too:
+    otherwise its gain is a placeholder 0, not a measurement. prior_avg is None
+    with under a week of measured days.
     """
     result = await session.execute(
         text(
@@ -37,11 +40,14 @@ async def _growth_rows(session: AsyncSession, today: date) -> list[dict]:
                    COALESCE(SUM(d.stars_gained) FILTER (
                        WHERE d.date > CAST(:today AS DATE) - 7), 0) AS gain7,
                    COALESCE(SUM(d.stars_gained) FILTER (
-                       WHERE d.date <= CAST(:today AS DATE) - 7), 0) AS gain_prior,
-                   COUNT(*) FILTER (WHERE d.date <= CAST(:today AS DATE) - 7) AS prior_days
+                       WHERE d.date <= CAST(:today AS DATE) - 7
+                         AND p.date IS NOT NULL), 0) AS gain_prior,
+                   COUNT(p.date) FILTER (WHERE d.date <= CAST(:today AS DATE) - 7) AS prior_days
             FROM repositories r
             JOIN daily_metrics d
               ON d.repository_id = r.id AND d.date > CAST(:today AS DATE) - 28
+            LEFT JOIN daily_metrics p
+              ON p.repository_id = d.repository_id AND p.date = d.date - 1
             WHERE r.is_archived = FALSE
             GROUP BY r.id
             """
@@ -57,7 +63,7 @@ async def _growth_rows(session: AsyncSession, today: date) -> list[dict]:
             "stars": int(r.latest_stars or 0),
             "age_days": (now - created).days if created else 365,
             "gain7": int(r.gain7),
-            "prior_avg": int(r.gain_prior) / 3 if r.prior_days >= 7 else None,
+            "prior_avg": weekly_average(int(r.gain_prior), r.prior_days),
         })
     return rows
 

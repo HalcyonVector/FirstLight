@@ -237,7 +237,7 @@ FirstLight/
 
 How a breakout call is made and scored:
 
-1. **Measure:** each repository's stars this week are compared with its own weekly average over the three weeks before.
+1. **Measure:** each repository's stars this week are compared with its own weekly average over up to three weeks before, counting only the days actually measured (at least seven).
 2. **Filter:** small, young repositories at 2.5x their usual pace are candidates, unless they are already in the weekly top 100 or their stars arrive without forks.
 3. **Rank:** if the odds model has passed its backtest, candidates are ranked by its odds; otherwise by acceleration. At most 10 calls are made a week.
 4. **Score:** each refresh checks open calls against the weekly ranking. A call comes true on reaching the top 100 within 30 days and misses otherwise.

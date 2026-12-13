@@ -122,6 +122,15 @@ CALL_MIN_GAIN7 = 150
 CALL_MIN_ACCEL = 2.5
 
 
+def weekly_average(gain: int, measured_days: int) -> float | None:
+    """
+    Stars a week over the days actually measured, or None with under a week of
+    them. Dividing by a fixed 3 weeks made a repo with one week of history look
+    three times slower than it was, and so its next week three times sharper.
+    """
+    return gain * 7 / measured_days if measured_days >= 7 else None
+
+
 def acceleration(gain7: int, prior_weekly_avg: float) -> float:
     """This week's stars as a multiple of the prior weekly average (floored at 10)."""
     return gain7 / max(prior_weekly_avg, 10.0)

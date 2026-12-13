@@ -216,18 +216,24 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
 # ---------------------------------------------------------------- odds
 
 BACKTEST_SQL = """
-WITH d AS (
+WITH m AS (
+    -- A day's gain is a measurement only if the day before was stored too.
+    SELECT repository_id, date, stars_total, stars_gained,
+           COALESCE(LAG(date) OVER (PARTITION BY repository_id ORDER BY date) = date - 1, FALSE) AS measured
+    FROM daily_metrics
+),
+d AS (
     SELECT dm.repository_id AS rid, dm.date, dm.stars_total,
            SUM(dm.stars_gained) OVER (
                PARTITION BY dm.repository_id ORDER BY dm.date
                RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW) AS gain7,
-           SUM(dm.stars_gained) OVER (
+           SUM(dm.stars_gained) FILTER (WHERE dm.measured) OVER (
                PARTITION BY dm.repository_id ORDER BY dm.date
                RANGE BETWEEN INTERVAL '27 days' PRECEDING AND INTERVAL '7 days' PRECEDING) AS gain_prior,
-           COUNT(*) OVER (
+           COUNT(*) FILTER (WHERE dm.measured) OVER (
                PARTITION BY dm.repository_id ORDER BY dm.date
                RANGE BETWEEN INTERVAL '27 days' PRECEDING AND INTERVAL '7 days' PRECEDING) AS prior_days
-    FROM daily_metrics dm
+    FROM m dm
 ),
 ranked AS (
     SELECT d.*, RANK() OVER (PARTITION BY d.date ORDER BY d.gain7 DESC) AS rk FROM d
@@ -235,14 +241,14 @@ ranked AS (
 cand AS (
     SELECT DISTINCT ON (k.rid)
            k.rid, k.date, k.gain7, k.stars_total,
-           k.gain7 / GREATEST(k.gain_prior / 3.0, 10) AS accel,
+           k.gain7 / GREATEST(k.gain_prior * 7.0 / NULLIF(k.prior_days, 0), 10) AS accel,
            k.date - CAST(r.github_created_at AS DATE) AS age
     FROM ranked k JOIN repositories r ON r.id = k.rid
     WHERE k.prior_days >= 7
       AND k.rk > CAST(:hit_rank AS INTEGER)
       AND k.stars_total < CAST(:max_stars AS INTEGER)
       AND k.gain7 >= CAST(:min_gain AS INTEGER)
-      AND k.gain7 / GREATEST(k.gain_prior / 3.0, 10) >= CAST(:min_accel AS NUMERIC)
+      AND k.gain7 / GREATEST(k.gain_prior * 7.0 / NULLIF(k.prior_days, 0), 10) >= CAST(:min_accel AS NUMERIC)
       AND r.github_created_at IS NOT NULL
       AND k.date - CAST(r.github_created_at AS DATE) <= CAST(:max_age AS INTEGER)
       AND k.date <= (SELECT MAX(date) FROM daily_metrics) - CAST(:window AS INTEGER)
