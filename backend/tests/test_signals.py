@@ -4,6 +4,7 @@ from app.services.trend_service import (
     acceleration,
     classify_lifecycle,
     is_breakout_candidate,
+    weekly_average,
 )
 
 
@@ -55,3 +56,16 @@ def test_frontend_urls_accepts_a_comma_separated_list():
     s = Settings(FRONTEND_URL=" https://new.vercel.app/ , https://old.vercel.app,")
     assert s.frontend_urls == ["https://new.vercel.app", "https://old.vercel.app"]
     assert Settings(FRONTEND_URL="").frontend_urls == []
+
+
+def test_weekly_average_uses_the_days_measured():
+    assert weekly_average(300, 21) == 100  # full history: same as dividing by 3 weeks
+    assert weekly_average(100, 7) == 100  # one week of history is one week, not a third of one
+    assert weekly_average(100, 6) is None
+
+
+def test_short_history_does_not_inflate_acceleration():
+    # zephyr4123/snug, 2026-12-07: 224 stars after a 235-star week was called at 2.86x
+    avg = weekly_average(235, 7)
+    assert round(acceleration(224, avg), 2) == 0.95
+    assert not is_breakout_candidate(224, avg, age_days=60, total_stars=1864)

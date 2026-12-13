@@ -121,6 +121,32 @@ DDL = [
     # Same columns as the UNIQUE (repository_id, date) index, which Postgres
     # can already scan in either direction. Dropping it frees ~15-20 MB.
     "DROP INDEX IF EXISTS idx_daily_repo_date",
+    # The first 20 calls after the November 2026 database reset divided about one
+    # week of history by three, overstating acceleration roughly 3x. Recomputed
+    # from daily_metrics, these 15 never met the 2.5x bar. They go whether or not
+    # they later came true: keeping only the lucky ones would flatter the record.
+    """
+    DELETE FROM breakout_calls c
+    USING (VALUES
+        (461, DATE '2026-12-07'), (1526, DATE '2026-12-07'), (4132, DATE '2026-12-07'),
+        (334, DATE '2026-12-07'), (3057, DATE '2026-12-07'), (1387, DATE '2026-12-07'),
+        (3136, DATE '2026-12-07'), (1522, DATE '2026-12-07'), (1874, DATE '2026-12-07'),
+        (302, DATE '2026-12-06'), (2678, DATE '2026-12-06'), (700, DATE '2026-12-06'),
+        (869, DATE '2026-12-06'), (1405, DATE '2026-12-06'), (3140, DATE '2026-12-06')
+    ) AS bad(id, called_on)
+    WHERE c.repository_id = bad.id AND c.called_on = bad.called_on
+    """,
+    # The other 5 did qualify; store their corrected acceleration.
+    """
+    UPDATE breakout_calls c SET accel = fixed.accel
+    FROM (VALUES
+        (1170, DATE '2026-12-08', 4.08), (2007, DATE '2026-12-06', 9.72),
+        (903, DATE '2026-12-06', 5.14), (2724, DATE '2026-12-06', 4.58),
+        (1731, DATE '2026-12-06', 4.55)
+    ) AS fixed(id, called_on, accel)
+    WHERE c.repository_id = fixed.id AND c.called_on = fixed.called_on
+      AND c.accel <> fixed.accel
+    """,
 ]
 
 # Supabase serves every public table over its REST API to anyone holding the
