@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const dateLine = new Date()
     .toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })
-    .toUpperCase();
+    ;
 
   const isActive = (n: (typeof NAV)[number]) =>
     n.href === "/"
@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             ))}
             <div className="spring">
               <button className="themebtn" onClick={toggleTheme} aria-label="Toggle color theme">
-                {theme === "dusk" ? "◐ Dusk" : "◑ Paper"}
+                {theme === "dusk" ? "◐ Night" : "◑ Day"}
               </button>
               <button
                 className="kbd"

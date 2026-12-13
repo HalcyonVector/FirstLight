@@ -67,12 +67,12 @@ export function CommandPalette({ open, onClose }: Props) {
       },
     }));
     const theme: CmdItem[] =
-      !ql || "theme dusk paper".includes(ql)
+      !ql || "theme night day dark light".includes(ql)
         ? [
             {
               key: "act:theme",
               label: "Toggle theme",
-              sub: "Dusk / Paper",
+              sub: "Night / Day",
               run: () => {
                 window.dispatchEvent(new Event("gti-toggle-theme"));
                 onClose();

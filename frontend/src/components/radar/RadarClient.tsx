@@ -93,7 +93,7 @@ function RadarChart({ points }: { points: RadarCategory[] }) {
         strokeDasharray="3 4"
         opacity="0.7"
       />
-      {points.length > 2 && <polygon points={poly} fill="var(--aur1)" stroke="var(--ember)" strokeWidth="1" opacity="0.5" />}
+      {points.length > 2 && <polygon points={poly} fill="var(--glow)" stroke="var(--ember)" strokeWidth="1" opacity="0.5" />}
       {points.map((c, i) => {
         const a = (i / n) * Math.PI * 2 - Math.PI / 2;
         const rr = (c.momentum_score / 100) * R;

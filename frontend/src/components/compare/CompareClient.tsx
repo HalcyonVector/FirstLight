@@ -82,7 +82,7 @@ export function CompareClient() {
         Compare, side by <span className="ember">side.</span>
       </h1>
       <p className="standfirst">
-        Line up to four repositories — metrics and relative star-growth shape, overlaid. Add from
+        Line up to four repositories: metrics and relative star-growth shape, overlaid. Add from
         search or link straight here with <span className="mono">?ids=</span>.
       </p>
 

@@ -8,9 +8,9 @@ Built with Next.js, React and FastAPI on PostgreSQL and Redis, fed by the GitHub
 
 **Live demo:** [firstlight-oss.vercel.app](https://firstlight-oss.vercel.app)
 
-![Front page: today at a glance, the week's lead story with its star curve, and the Hottest Today list with sparklines](docs/screenshots/overview.png)
+![Front page: the question FirstLight answers beside a map of the week's 100 fastest-growing repositories, with open breakout calls below the line they have to cross](docs/screenshots/overview.png)
 
-![Breakout calls: dated predictions with their odds, a public hit rate, and a stars-without-forks warning on one call](docs/screenshots/breakouts.png)
+![Breakout calls: each open call on the star map, with a trail from the day it was called, above the dated list of predictions](docs/screenshots/breakouts.png)
 
 ---
 
@@ -41,7 +41,8 @@ Real problems found while building and running this, and what changed:
 
 ### Front Page
 
-- **Today at a glance:** biggest gain today, the newest breakout call with its odds, the hottest category and the latest release, as four tiles with count-up numbers.
+- **The star map:** the week's 100 fastest-growing repositories plotted by total stars and stars gained this week, both on log scales. The horizon is the weekly gain needed to make that list. Open breakout calls sit below it with a trail from the day they were called, and repositories gaining stars without forks are drawn as rings.
+- **The method in four steps:** measure, call, explain and score, each with a live example from the latest refresh.
 - **Lead story:** the week's biggest mover with its star curve (releases and star spikes marked), the AI analysis and the cause of its latest spike.
 - **Hottest Today** with 7-day sparklines and rank movement since yesterday, runner-up stories, open breakout calls, what shipped, why they jumped, the category grid and the AI ecosystem feed.
 - **Ask the data:** plain-English questions ("fastest-growing Rust databases", "new AI agents under 2k stars") become a validated filter. A small model reads the question, with a keyword parser as fallback and a daily cap; the model never writes SQL.
@@ -49,7 +50,7 @@ Real problems found while building and running this, and what changed:
 ### Breakout Calls
 
 - Each refresh flags small repositories (under 5k stars, under a year old) whose stars this week run at least 2.5x their own weekly average. Each one becomes a dated call, at most 10 a week.
-- A call comes true if the repository reaches the weekly top 100 within 30 days. Hits, misses, the hit rate and how many days early each call came are public.
+- A call comes true if the repository reaches the weekly top 100 within 30 days. Hits, misses, the hit rate and how many days early each call came are public, and the star map shows how far every open call still has to climb.
 - **Odds:** a small logistic model, retrained daily on every banked breakout, gives each call its odds and picks the likeliest, once its backtest clears the trust gate. The Breakouts page publishes the backtest and, as calls resolve, a live calibration chart.
 
 ### Why It Jumped
@@ -84,7 +85,7 @@ Real problems found while building and running this, and what changed:
 
 ### Look and Feel
 
-- An editorial design with a near-black Dusk theme and a warm-paper Paper theme, one ember accent, a bottom tab bar on phones and share images for repositories and categories.
+- A pre-dawn design with a deep blue Night theme and a pale morning Day theme, one ember accent for what is about to rise, a bottom tab bar on phones and share images for repositories and categories.
 
 ---
 

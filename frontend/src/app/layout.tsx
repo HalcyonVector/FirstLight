@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { AppShell } from "@/components/layout/AppShell";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "900"],
+  weight: ["400", "500", "600", "800"],
   display: "swap",
 });
 
@@ -60,15 +60,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable}`}
+        className={`${display.variable} ${inter.variable} ${jetbrains.variable}`}
         suppressHydrationWarning
       >
-        <div className="aurora" aria-hidden="true">
-          <b />
-          <b />
-          <b />
-        </div>
-        <div className="grain" aria-hidden="true" />
+        <div className="dawn" aria-hidden="true" />
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>
