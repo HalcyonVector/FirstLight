@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCalls } from "@/lib/api";
 import type { BreakoutCall, CalibrationBin, CallsResponse, StarCheck } from "@/lib/types";
@@ -11,6 +11,10 @@ import { WatchButton } from "@/components/shared/WatchButton";
 import { OddsChip, StarFlag, useStarChecks } from "@/components/shared/Signals";
 import { Sparkline } from "@/components/shared/Sparkline";
 import { useSparklines } from "@/hooks/useSparklines";
+import { useSky } from "@/hooks/useSky";
+import { toSkyCalls, type SkyData } from "@/lib/sky";
+import { StarSky } from "@/components/shared/StarSky";
+import { firstResultBy } from "@/components/dashboard/Opening";
 
 type Filter = "all" | "open" | "hit" | "miss";
 
@@ -20,12 +24,26 @@ const STATUS_LABEL: Record<BreakoutCall["status"], string> = {
   miss: "missed",
 };
 
-export function BreakoutsClient() {
+export function BreakoutsClient({
+  initialCalls,
+  initialSky,
+}: {
+  initialCalls: CallsResponse | null;
+  initialSky: SkyData | null;
+}) {
   const [filter, setFilter] = useState<Filter>("all");
-  const { data, isLoading } = useQuery({ queryKey: ["calls"], queryFn: getCalls, staleTime: 5 * 60_000 });
+  const { data, isLoading } = useQuery({
+    queryKey: ["calls"],
+    queryFn: getCalls,
+    initialData: initialCalls ?? undefined,
+    staleTime: 5 * 60_000,
+  });
   const rec = data?.record;
   const calls = (data?.calls ?? []).filter((c) => filter === "all" || c.status === filter);
   const resolved = rec ? rec.hits + rec.misses : 0;
+  const { data: sky } = useSky(initialSky);
+  const skyCalls = useMemo(() => toSkyCalls(data?.calls ?? []), [data]);
+  const due = firstResultBy(data);
   const sparks = useSparklines(calls.map((c) => c.id));
   const checks = useStarChecks(calls.map((c) => c.id));
 
@@ -38,12 +56,22 @@ export function BreakoutsClient() {
       <p className="standfirst">
         Every refresh looks for small repositories (under 5k stars, under a year old) whose stars this
         week are at least 2.5× their own weekly average. Each one becomes a dated call. A call comes
-        true if the repo reaches the weekly top {rec?.hit_rank ?? 25} within {rec?.window_days ?? 30} days.
+        true if the repo reaches the weekly top {rec?.hit_rank ?? 100} within {rec?.window_days ?? 30} days.{" "}
         {data && !data.model
           ? "Calls will also get odds once enough past breakouts have played out to train a model on."
           : "Each call also gets odds from a model trained on every past breakout we tracked, and the odds are scored too."}
       </p>
 
+      <div className="skypanel">
+        <StarSky points={sky?.points ?? []} calls={skyCalls} panorama />
+      </div>
+
+      {data && !resolved ? (
+        <p className="pending">
+          <b>{data.record.open} calls open, none settled yet.</b>{" "}
+          {due && `The first ones run out of time on ${due}, and the hit rate starts counting as they settle.`}
+        </p>
+      ) : (
       <div className="strip">
         <div className="cell">
           <div className="cv e">{rec?.hit_rate != null ? `${rec.hit_rate}%` : "—"}</div>
@@ -62,6 +90,7 @@ export function BreakoutsClient() {
           <div className="cl">Avg. days early</div>
         </div>
       </div>
+      )}
 
       <div className="filters" role="group" aria-label="Filter calls">
         {(["all", "open", "hit", "miss"] as Filter[]).map((f) => (

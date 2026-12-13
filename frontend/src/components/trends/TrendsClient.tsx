@@ -42,13 +42,13 @@ export function TrendsClient() {
         Where the <span className="ember">gravity</span> is moving.
       </h1>
       <p className="standfirst">
-        Every technology category, ranked by composite momentum — star, fork, contributor and commit
+        Every technology category, ranked by composite momentum: star, fork, contributor and commit
         velocity, log-normalized into a single 0–100 signal.
       </p>
       <TrendsViewTabs active="list" />
 
       <div className="rulehead">
-        Category Rankings <span className="meta">momentum · Δ vs last week</span>
+        Category rankings <span className="meta">bar is this week, tick is last week</span>
       </div>
 
       {isLoading && !data ? (
@@ -59,23 +59,24 @@ export function TrendsClient() {
             const delta = c.change_vs_last_week;
             return (
               <Link key={c.category.id} className="trendrow" href={`/trends/${c.category.slug}`}>
-                <div className="idx">{String(i + 1).padStart(2, "0")}</div>
+                <div className="idx">{i + 1}</div>
                 <div>
                   <div className="tn">{c.category.name}</div>
                   <div className="td">
                     {c.repo_count.toLocaleString()} repos · {formatDelta(c.stars_gained_week)} stars this week
                   </div>
                 </div>
-                <div className="tspark" style={{ display: "flex", alignItems: "center" }}>
+                <div className="tspark">
                   <div className="mbar">
                     <i style={{ width: `${Math.min(100, c.momentum_score)}%` }} />
+                    <b style={{ left: `${Math.max(0, Math.min(100, c.momentum_score - delta))}%` }} />
                   </div>
                 </div>
                 <div className="tsc">
                   <div className="v">{Math.round(c.momentum_score)}</div>
                   <div className={`d ${delta >= 0 ? "up" : "dn"}`}>
                     {delta > 0 ? "▲ +" : delta < 0 ? "▼ " : "— "}
-                    {Math.abs(delta).toFixed(1)} wow · {c.status}
+                    {Math.abs(delta).toFixed(1)} on last week, {c.status}
                   </div>
                 </div>
               </Link>
@@ -83,7 +84,7 @@ export function TrendsClient() {
           })}
         </div>
       ) : (
-        <div className="note">No trend data yet — categories appear once snapshots are computed.</div>
+        <div className="note">No trend data yet. Categories appear once snapshots are computed.</div>
       )}
 
       <HypeTable />

@@ -157,7 +157,7 @@ export function WatchlistClient() {
         Repositories you&apos;re <span className="ember">tracking.</span>
       </h1>
       <p className="standfirst">
-        A private watchlist stored locally on your device — no account needed. Turn on background
+        A private watchlist stored locally on your device, no account needed. Turn on background
         alerts to get a notification when a watched repo crosses your momentum threshold, even with
         the tab closed.
       </p>
@@ -166,14 +166,14 @@ export function WatchlistClient() {
         <div className="alertctl">
           {push === "on" ? (
             <button className="watchbtn on" onClick={turnOff} disabled={busy}>
-              ● Background alerts on — turn off
+              ● Background alerts on, turn off
             </button>
           ) : push === "unsupported" ? (
             <span className="alertoff">Push not supported in this browser</span>
           ) : push === "server-disabled" ? (
             <span className="alertoff">Push not configured on the server (set VAPID keys)</span>
           ) : push === "denied" ? (
-            <span className="alertoff">Notifications blocked — enable them in browser settings</span>
+            <span className="alertoff">Notifications blocked. Enable them in browser settings</span>
           ) : (
             <button className="watchbtn on" onClick={turnOn} disabled={busy}>
               {busy ? "Enabling…" : "Enable background alerts"}

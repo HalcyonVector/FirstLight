@@ -98,7 +98,7 @@ export function AskBox({ initial = "", autoFocus = false }: { initial?: string; 
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder={`Ask the data — e.g. “${example}”`}
+        placeholder={`Ask the data: “${example}”`}
         aria-label="Ask a question about trending repositories"
         maxLength={200}
         autoFocus={autoFocus}

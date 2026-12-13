@@ -20,7 +20,7 @@ export function LanguagesClient() {
         Which <span className="ember">languages</span> are moving.
       </h1>
       <p className="standfirst">
-        Every tracked language, ranked by the average momentum of its repositories — a read on where
+        Every tracked language, ranked by the average momentum of its repositories: a read on where
         the energy is by ecosystem, not just by project.
       </p>
 
@@ -82,7 +82,7 @@ export function LanguagesClient() {
           ))}
         </div>
       ) : (
-        <div className="note">No language data yet — appears once repositories are ingested.</div>
+        <div className="note">No language data yet. It appears once repositories are ingested.</div>
       )}
 
       <div className="foot">

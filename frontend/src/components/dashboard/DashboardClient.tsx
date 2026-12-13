@@ -4,21 +4,25 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCalls, getDashboard, getDigest, getRepository, getRepositoryMetrics, getSpikes } from "@/lib/api";
-import type { CategoryMomentum, DashboardData, RepoCard, StarCheck } from "@/lib/types";
+import type { CallsResponse, CategoryMomentum, DashboardData, ExplainedSpike, RepoCard, StarCheck } from "@/lib/types";
+import type { SkyData } from "@/lib/sky";
 import { cn, formatStat, formatDelta, relativeTime } from "@/lib/utils";
 import { WatchButton } from "@/components/shared/WatchButton";
 import { AreaChart, shortDate } from "@/components/shared/Charts";
 import { AskBox, LifecycleChip, OddsChip, StarFlag, useStarChecks } from "@/components/shared/Signals";
 import { CAUSE_LABEL, releaseMarkers, spikeCauseLine, spikeMarkers } from "@/lib/markers";
 import { Sparkline } from "@/components/shared/Sparkline";
-import { CountUp } from "@/components/shared/CountUp";
+import { Opening } from "@/components/dashboard/Opening";
 import { useSparklines } from "@/hooks/useSparklines";
 
 interface Props {
   initialData: DashboardData | null;
+  sky: SkyData | null;
+  calls: CallsResponse | null;
+  spikes: ExplainedSpike[] | null;
 }
 
-export function DashboardClient({ initialData }: Props) {
+export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard"],
     queryFn: getDashboard,
@@ -38,12 +42,11 @@ export function DashboardClient({ initialData }: Props) {
   const sparks = useSparklines([...today.slice(0, 8), ...tier2].map((r) => r.id));
   const checks = useStarChecks([...today.slice(0, 8), ...tier2].map((r) => r.id));
 
-  if (isLoading && !data) return <DashboardSkeleton />;
-
   return (
-    <div className="fade-up">
-      <Glance today={today} cats={cats} sparks={sparks} />
+    <div>
+      <Opening initialSky={sky} initialCalls={calls} initialSpikes={spikes} />
       <AskBox />
+      {isLoading && !data ? <DashboardSkeleton /> : <>
 
       {lead ? (
         <section className="front">
@@ -85,7 +88,7 @@ export function DashboardClient({ initialData }: Props) {
       </div>
 
       <div className="rulehead">
-        Category Momentum <span className="meta">composite velocity · 0–100</span>
+        Category momentum <span className="meta">composite velocity · 0–100</span>
       </div>
       <Clip className="catgrid" count={cats.length} limit={4} label="categories">
         {cats.map((c) => (
@@ -96,7 +99,7 @@ export function DashboardClient({ initialData }: Props) {
       {aiEco.length > 0 && (
         <>
           <div className="rulehead">
-            AI Ecosystem <span className="meta">agents · llm · inference</span>
+            AI ecosystem <span className="meta">agents · llm · inference</span>
           </div>
           <Clip count={aiEco.length} limit={5} label="AI repos">
             {aiEco.map((r) => (
@@ -126,6 +129,7 @@ export function DashboardClient({ initialData }: Props) {
           <Link href="/rss.xml">RSS</Link>
         </div>
       </div>
+      </>}
     </div>
   );
 }
@@ -167,12 +171,12 @@ function LeadStory({ repo, hasVelocity }: { repo: RepoCard; hasVelocity: boolean
           />
         </div>
       )}
-      <h1 className="big">
+      <h2 className="big">
         <Link href={`/repos/${repo.id}`}>{repo.name}</Link>{" "}
         <span className="ember">
           {hasVelocity ? `adds ${formatStat(repo.stars_gained_week)} stars in a week.` : "leads the board."}
         </span>
-      </h1>
+      </h2>
       <p className="standfirst">{repo.description ?? "No description provided."}</p>
       {why && (
         <a className="whyline" href={whyLink ?? `/repos/${repo.id}`} target={whyLink ? "_blank" : undefined} rel="noopener noreferrer">
@@ -392,62 +396,6 @@ function CategoryCard({ c }: { c: CategoryMomentum }) {
   );
 }
 
-/** Four tiles that answer "what happened today" before any scrolling. */
-function Glance({
-  today,
-  cats,
-  sparks,
-}: {
-  today: RepoCard[];
-  cats: CategoryMomentum[];
-  sparks: Record<string, number[]>;
-}) {
-  const { data: calls } = useQuery({ queryKey: ["calls"], queryFn: getCalls, staleTime: 5 * 60_000, retry: false });
-  const { data: digest } = useQuery({ queryKey: ["digest"], queryFn: getDigest, staleTime: 5 * 60_000, retry: false });
-  const top = today[0];
-  const call = (calls?.calls ?? [])
-    .filter((c) => c.status === "open")
-    .sort((a, b) => b.called_on.localeCompare(a.called_on) || b.accel - a.accel)[0];
-  const hot = [...cats].sort((a, b) => b.momentum_score - a.momentum_score)[0];
-  const shipped = digest?.shipped?.[0];
-
-  return (
-    <section className="glance" aria-label="Today at a glance">
-      <Link className="gtile" href={top ? `/repos/${top.id}` : "/repositories"}>
-        <div className="gk">Biggest gain today</div>
-        <div className="gv">
-          {top ? <CountUp value={top.stars_gained_today} format={(n) => formatDelta(Math.round(n))} /> : "—"}
-        </div>
-        <div className="gn">{top?.full_name ?? "Waiting for data"}</div>
-        {top && <Sparkline values={sparks[String(top.id)]} width={120} height={24} color="var(--gain)" />}
-      </Link>
-      <Link className="gtile" href={call ? `/repos/${call.id}` : "/breakouts"}>
-        <div className="gk">Newest breakout call</div>
-        <div className="gv e">
-          {call ? <CountUp value={call.accel} format={(n) => `${n.toFixed(1)}×`} /> : "—"}
-        </div>
-        <div className="gn">
-          {call
-            ? `${call.full_name} · ${call.prob != null ? `${Math.round(call.prob * 100)}% odds` : "usual pace"}`
-            : "No open calls"}
-        </div>
-      </Link>
-      <Link className="gtile" href={hot ? `/trends/${hot.category.slug}` : "/trends"}>
-        <div className="gk">Hottest category</div>
-        <div className="gv">{hot ? <CountUp value={hot.momentum_score} /> : "—"}</div>
-        <div className="gn">{hot ? `${hot.category.name} · momentum` : "Waiting for data"}</div>
-      </Link>
-      <Link className="gtile" href={shipped ? `/repos/${shipped.id}` : "/this-week"}>
-        <div className="gk">Just shipped</div>
-        <div className="gv sm">{shipped?.tag ?? "—"}</div>
-        <div className="gn">
-          {shipped ? `${shipped.full_name} · ${relativeTime(shipped.published_at)}` : "No recent releases"}
-        </div>
-      </Link>
-    </section>
-  );
-}
-
 /** Shows the first `limit` children on phones, with a button for the rest. Desktop shows all. */
 function Clip({
   count,
@@ -490,12 +438,6 @@ function EmptyState() {
 function DashboardSkeleton() {
   return (
     <div style={{ marginTop: 26 }}>
-      <div className="glance">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="skel" style={{ height: 104 }} />
-        ))}
-      </div>
-      <div className="skel" style={{ height: 52, margin: "26px 0 30px" }} />
       <div className="front">
         <div>
           <div className="skel" style={{ height: 60, width: "80%", marginBottom: 16 }} />
