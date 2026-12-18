@@ -3,14 +3,14 @@
 export const OG_SIZE = { width: 1200, height: 630 };
 
 export const OG = {
-  bg: "#11142b",
-  panel: "#191d3a",
+  bg: "#1a1431",
+  panel: "#231b41",
   fg: "#f2f1ee",
   dim: "#b7b9d1",
   dim2: "#8f92b3",
   ember: "#ff9a62",
   gain: "#86dba0",
-  rule: "#3a4070",
+  rule: "#4b3d76",
 };
 
 /** Filled sparkline as an SVG path pair (line, area) in a w×h box. */
