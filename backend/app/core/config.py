@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = ""
     LLM_BASE_URL: str = "https://api.groq.com/openai/v1"
     LLM_MODEL: str = "openai/gpt-oss-120b"
+    # Groq caps tokens per day for each model separately. When LLM_MODEL's cap is used
+    # up, write-ups move to this model for the rest of the run. Blank to turn it off.
+    LLM_FALLBACK_MODEL: str = "openai/gpt-oss-20b"
     # gpt-oss models reason before answering; "low" keeps that short so free-tier
     # tokens go to the answer. Blank to omit it (for models that reject the field).
     LLM_REASONING_EFFORT: str = "low"
@@ -73,7 +76,9 @@ class Settings(BaseSettings):
 
     # Ingestion
     INGEST_BATCH_SIZE: int = 100          # repos per cron run to deep-fetch
-    TOP_REPOS_FOR_INSIGHTS: int = 20      # top N repos to generate AI insights for (per run; fills in over cycles)
+    # Write-ups per run. 4 runs a day x 12 x about 2k tokens is about 96k, half of the free
+    # 200k tokens a day per model, which leaves room for retries. Insights last 7 days.
+    TOP_REPOS_FOR_INSIGHTS: int = 12
     INSIGHT_MAX_AGE_DAYS: int = 7         # an expired insight younger than this is kept...
     INSIGHT_REFRESH_DELTA: float = 10.0   # ...unless momentum moved by at least this many points
     SIGNALS_TOP_N: int = 200              # repos to fetch contributor/commit velocity for
