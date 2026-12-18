@@ -833,16 +833,17 @@ a.hyperow:hover span:first-child { color:var(--ember); }
 .skymap { position:relative; }
 .skymap svg { position:relative; display:block; width:100%; height:100%; overflow:visible; }
 .skynarrow { display:none; }
-/* Sky above the line, dawn glowing along it, dark ground below. Runs past the map on both sides.
-   Both halves fade into the page colour, so scrolling past the opening has no hard edge. */
-.horizon { position:absolute; left:-100vw; right:-100vw; height:0; border-top:1px solid var(--ember); }
-.horizon::before { content:""; position:absolute; left:0; right:0; bottom:0; height:520px;
-  background:radial-gradient(ellipse 34% 210px at 56% 100%, var(--dawn1), transparent 100%),
-    linear-gradient(to top, var(--dawn2), transparent 240px),
-    linear-gradient(to top, var(--sky1), color-mix(in srgb, var(--sky1) 0%, transparent) 100%); }
-.horizon::after { content:""; position:absolute; left:0; right:0; top:0; height:340px;
-  background:radial-gradient(ellipse 30% 70px at 56% 0, color-mix(in srgb, var(--dawn2) 55%, transparent), transparent),
-    linear-gradient(to bottom, var(--ground), var(--bg)); }
+/* First light: a glow rising from behind the map, brightest where the line meets it and
+   fading out in every direction, so the rest of the page stays one colour. The line itself
+   fades out toward the window edges. The box spans the map plus a window width each side,
+   so 50% is the map's centre. */
+.horizon { position:absolute; left:-100vw; right:-100vw; height:1px;
+  background:linear-gradient(90deg, transparent 22%, var(--ember) 42%, var(--ember) 58%, transparent 78%); }
+.horizon::before { content:""; position:absolute; left:0; right:0; bottom:0; height:560px; pointer-events:none;
+  background:radial-gradient(ellipse 420px 200px at 50% 100%, var(--dawn1), transparent 100%),
+    radial-gradient(ellipse 900px 460px at 50% 100%, var(--dawn2), transparent 100%); }
+.horizon::after { content:""; position:absolute; left:0; right:0; top:0; height:260px; pointer-events:none;
+  background:radial-gradient(ellipse 520px 120px at 50% 0, color-mix(in srgb, var(--dawn2) 70%, transparent), transparent 100%); }
 .skyaxis line { stroke:var(--fg); stroke-opacity:.07; }
 .skyaxis text { fill:var(--dim2); font-size:11.5px; font-variant-numeric:tabular-nums; }
 .skyline text { fill:var(--fg); font-size:13px; font-weight:600; }
