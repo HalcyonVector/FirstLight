@@ -12,27 +12,27 @@
 
 html[data-theme="dusk"] {
   color-scheme:dark;
-  --bg:#11142b; --bg2:#0b0e20; --panel:#191d3a; --panel2:#222748;
-  --fg:#f2f1ee; --dim:#b7b9d1; --dim2:#8f92b3;
-  --rule:#252a4c; --rule2:#3a4070;
+  --bg:#1a1431; --bg2:#120d25; --panel:#231b41; --panel2:#2d2352;
+  --fg:#f4f0f2; --dim:#c6bcd8; --dim2:#a094bb;
+  --rule:#31274f; --rule2:#4b3d76;
   --ember:#ff9a62; --ember2:#f47c48; --emberDeep:#d9603a;
   --plasma:#7fd3e6; --plasmaDim:#3d6f86;
   --gain:#86dba0; --loss:#ff8088;
   --glow:rgba(255,154,98,.22);
-  --sky0:#0b0e20; --sky1:#1c2050; --ground:#0d1023;
-  --dawn1:rgba(255,154,98,.42); --dawn2:rgba(190,84,132,.26);
+  --sky0:#120d25; --sky1:#2b1d4c; --ground:#150f2a;
+  --dawn1:rgba(255,154,98,.42); --dawn2:rgba(214,94,146,.36);
 }
 html[data-theme="paper"] {
   color-scheme:light;
-  --bg:#f5f7fc; --bg2:#e9edf7; --panel:#ffffff; --panel2:#eef1f9;
+  --bg:#f8f5f9; --bg2:#efe9f2; --panel:#ffffff; --panel2:#f4eef5;
   --fg:#161a38; --dim:#4a4f70; --dim2:#646989;
   --rule:#dfe4f0; --rule2:#c2c9dd;
   --ember:#bf3f0c; --ember2:#a8350a; --emberDeep:#8f2c08;
   --plasma:#0e6d88; --plasmaDim:#8fbccb;
   --gain:#1b7442; --loss:#b92c43;
   --glow:rgba(191,63,12,.14);
-  --sky0:#cfdcf5; --sky1:#e6ecfa; --ground:#f5f7fc;
-  --dawn1:rgba(255,158,94,.5); --dawn2:rgba(255,196,150,.35);
+  --sky0:#e9dcef; --sky1:#f3e8f2; --ground:#f8f5f9;
+  --dawn1:rgba(255,158,94,.5); --dawn2:rgba(240,140,176,.32);
 }
 
 @layer base {
@@ -813,7 +813,7 @@ a.hyperow:hover span:first-child { color:var(--ember); }
    The opening: the question, and the week as a star map
    ============================================================ */
 /* Runs to both edges of the window; the matching padding keeps its content in the page column. */
-.opening { position:relative; margin-inline:calc(50% - 50vw); padding-inline:calc(50vw - 50%); overflow:hidden; background:var(--ground); }
+.opening { position:relative; margin-inline:calc(50% - 50vw); padding-inline:calc(50vw - 50%); overflow:hidden; }
 .openinggrid { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:56px; padding-top:30px; padding-bottom:26px; }
 .opening h1 { font-family:var(--font-display),sans-serif; font-weight:800; font-size:clamp(36px,3.9vw,50px);
   line-height:1.02; letter-spacing:-.035em; text-wrap:balance; }
@@ -833,11 +833,17 @@ a.hyperow:hover span:first-child { color:var(--ember); }
 .skymap { position:relative; }
 .skymap svg { position:relative; display:block; width:100%; height:100%; overflow:visible; }
 .skynarrow { display:none; }
-/* Sky above the line, dawn glowing along it, dark ground below. Runs past the map on both sides. */
-.horizon { position:absolute; left:-100vw; right:-100vw; height:0; border-top:1px solid var(--ember); }
-.horizon::before { content:""; position:absolute; left:0; right:0; bottom:0; height:900px;
-  background:radial-gradient(ellipse 34% 210px at 56% 100%, var(--dawn1), transparent 100%),
-    linear-gradient(to top, var(--dawn2), transparent 240px), linear-gradient(to top, var(--sky1), var(--sky0) 420px); }
+/* First light: a rose band of dawn across the whole width, brightest at the horizon and
+   fading out above and below it, with the sun's glow rising from behind the map.
+   The box spans the map plus a window width each side, so 50% is the map's centre. */
+.horizon { position:absolute; left:-100vw; right:-100vw; height:1px;
+  background:linear-gradient(90deg, transparent 15%, var(--ember) 40%, var(--ember) 60%, transparent 85%); }
+.horizon::before { content:""; position:absolute; left:0; right:0; bottom:0; height:520px; pointer-events:none;
+  background:radial-gradient(ellipse 420px 200px at 50% 100%, var(--dawn1), transparent 100%),
+    linear-gradient(to top, var(--dawn2), color-mix(in srgb, var(--dawn2) 40%, transparent) 160px, transparent 100%); }
+.horizon::after { content:""; position:absolute; left:0; right:0; top:0; height:300px; pointer-events:none;
+  background:radial-gradient(ellipse 520px 110px at 50% 0, color-mix(in srgb, var(--dawn1) 45%, transparent), transparent 100%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--dawn2) 70%, transparent), transparent 100%); }
 .skyaxis line { stroke:var(--fg); stroke-opacity:.07; }
 .skyaxis text { fill:var(--dim2); font-size:11.5px; font-variant-numeric:tabular-nums; }
 .skyline text { fill:var(--fg); font-size:13px; font-weight:600; }
@@ -877,7 +883,7 @@ a.hyperow:hover span:first-child { color:var(--ember); }
 
 /* The same map on the Breakouts page */
 .skypanel { position:relative; overflow:hidden; margin-top:28px; padding:22px 24px 18px; border:1px solid var(--rule2);
-  border-radius:14px; background:var(--ground); }
+  border-radius:14px; background:var(--bg); }
 .pending { margin-top:20px; color:var(--dim); max-width:72ch; }
 .pending b { color:var(--fg); font-weight:600; }
 

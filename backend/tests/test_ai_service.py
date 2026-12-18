@@ -58,3 +58,61 @@ def test_build_summary_combines_or_falls_back():
     assert build_summary({"verdict": "v", "why_growing": "w"}) == "w v"
     assert build_summary({"verdict": "v"}) == "v"
     assert build_summary({}) is None
+
+
+# ---- Groq daily limits: move to the fallback model, then stop -------------
+import asyncio
+
+import httpx
+
+from app.core.config import settings
+from app.services import ai_service
+
+DAILY_429 = (
+    "Rate limit reached for model `openai/gpt-oss-120b` in organization `org` service tier `on_demand` "
+    "on tokens per day (TPD): Limit 200000, Used 199500, Requested 1800."
+)
+OK_BODY = {"choices": [{"message": {"content": '{"verdict": "fine"}'}}], "usage": {"total_tokens": 900}}
+
+
+def _fake_groq(monkeypatch, spent: set[str]):
+    """Groq stand-in: models in `spent` answer with the daily-limit 429, others succeed."""
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        model = json.loads(request.content)["model"]
+        calls.append(model)
+        if model in spent:
+            return httpx.Response(429, text=DAILY_429)
+        return httpx.Response(200, json=OK_BODY)
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(ai_service.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(settings, "AI_PROVIDER", "groq")
+    monkeypatch.setattr(settings, "LLM_API_KEY", "test")
+    monkeypatch.setattr(settings, "LLM_MODEL", "openai/gpt-oss-120b")
+    monkeypatch.setattr(settings, "LLM_FALLBACK_MODEL", "openai/gpt-oss-20b")
+    ai_service.reset_daily_limits()
+    return calls
+
+
+def test_recognises_daily_limit_message():
+    assert ai_service.is_daily_limit(DAILY_429)
+    assert not ai_service.is_daily_limit("Rate limit reached on tokens per minute (TPM): Limit 8000")
+
+
+def test_daily_limit_moves_to_fallback_model(monkeypatch):
+    calls = _fake_groq(monkeypatch, spent={"openai/gpt-oss-120b"})
+    first = asyncio.run(ai_service.generate_repo_insight({"full_name": "a/b"}))
+    second = asyncio.run(ai_service.generate_repo_insight({"full_name": "c/d"}))
+    assert first["model_used"] == second["model_used"] == "openai/gpt-oss-20b"
+    # The spent model is asked once, then skipped for the rest of the run.
+    assert calls == ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "openai/gpt-oss-20b"]
+    assert not ai_service.daily_limit_hit()
+
+
+def test_stops_when_every_model_is_spent(monkeypatch):
+    calls = _fake_groq(monkeypatch, spent={"openai/gpt-oss-120b", "openai/gpt-oss-20b"})
+    assert asyncio.run(ai_service.generate_repo_insight({"full_name": "a/b"})) is None
+    assert ai_service.daily_limit_hit()
+    assert len(calls) == 2

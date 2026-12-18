@@ -17,6 +17,37 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+class DailyLimitReached(Exception):
+    """The provider's daily quota for a model is used up; retrying today won't help."""
+
+
+# Models whose daily quota ran out during this run. Reset at the start of each run.
+_spent_today: set[str] = set()
+
+
+def reset_daily_limits() -> None:
+    _spent_today.clear()
+
+
+def insight_models() -> list[str]:
+    """Models to try for a write-up, in order, skipping any whose daily quota is spent."""
+    models = [settings.LLM_MODEL]
+    if settings.LLM_FALLBACK_MODEL and settings.LLM_FALLBACK_MODEL != settings.LLM_MODEL:
+        models.append(settings.LLM_FALLBACK_MODEL)
+    return [m for m in models if m not in _spent_today]
+
+
+def daily_limit_hit() -> bool:
+    """True once every write-up model has used its daily quota."""
+    return (settings.AI_PROVIDER or "").lower() in ("groq", "openai", "llm") and not insight_models()
+
+
+def is_daily_limit(body: str) -> bool:
+    """Groq's 429 names the limit, e.g. "on tokens per day (TPD)" or "requests per day (RPD)"."""
+    b = body.lower()
+    return "per day" in b or "(tpd)" in b or "(rpd)" in b
+
+
 def reasoning_opts(model: str) -> dict:
     """Extra payload fields for reasoning models (Groq's gpt-oss accepts reasoning_effort)."""
     if settings.LLM_REASONING_EFFORT and "gpt-oss" in model:
@@ -85,9 +116,11 @@ async def generate_repo_insight(repo: dict) -> dict | None:
         if provider == "anthropic":
             raw, model, tokens = await _via_anthropic(prompt)
         elif provider in ("groq", "openai", "llm"):
-            raw, model, tokens = await _via_openai_compatible(prompt)
+            raw, model, tokens = await _via_any_model(prompt)
         else:
             raw, model, tokens = await _via_ollama(prompt)
+    except DailyLimitReached:
+        return None
     except Exception as e:
         logger.error(
             "AI insight failed (provider=%s) for %s: %s",
@@ -122,7 +155,20 @@ async def _via_ollama(prompt: str) -> tuple[str, str, int]:
     return content, settings.OLLAMA_MODEL, tokens
 
 
-async def _via_openai_compatible(prompt: str) -> tuple[str, str, int]:
+async def _via_any_model(prompt: str) -> tuple[str, str, int]:
+    """Try each write-up model in turn, moving on when one's daily quota is spent."""
+    for model in insight_models():
+        try:
+            return await _via_openai_compatible(prompt, model)
+        except DailyLimitReached as e:
+            _spent_today.add(model)
+            # Info, not a warning: an expected free-tier limit, not a broken step.
+            logger.info("Daily limit reached for %s; it resets within a day. %s", model, str(e)[:160])
+    raise DailyLimitReached("every write-up model has used its daily quota")
+
+
+async def _via_openai_compatible(prompt: str, model: str | None = None) -> tuple[str, str, int]:
+    model = model or settings.LLM_MODEL
     """
     Call any OpenAI-compatible chat API (Groq, Gemini's OpenAI endpoint, OpenAI…).
     Groq's free tier is fast and needs no credit card. Configured via LLM_* settings.
@@ -131,7 +177,7 @@ async def _via_openai_compatible(prompt: str) -> tuple[str, str, int]:
         raise RuntimeError("LLM_API_KEY is not set (AI_PROVIDER=groq/openai)")
     url = settings.LLM_BASE_URL.rstrip("/") + "/chat/completions"
     payload = {
-        "model": settings.LLM_MODEL,
+        "model": model,
         "temperature": 0.4,
         "max_tokens": settings.AI_MAX_TOKENS,
         "response_format": {"type": "json_object"},  # ask for strict JSON
@@ -139,7 +185,7 @@ async def _via_openai_compatible(prompt: str) -> tuple[str, str, int]:
             {"role": "system", "content": INSIGHT_PROMPT_SYSTEM},
             {"role": "user", "content": prompt},
         ],
-        **reasoning_opts(settings.LLM_MODEL),
+        **reasoning_opts(model),
     }
     headers = {"Authorization": f"Bearer {settings.LLM_API_KEY}"}
     async with httpx.AsyncClient(timeout=120.0) as client:
@@ -149,16 +195,20 @@ async def _via_openai_compatible(prompt: str) -> tuple[str, str, int]:
             payload.pop("response_format", None)
             resp = await client.post(url, json=payload, headers=headers)
         # Respect free-tier rate limits: wait the server-suggested time and retry once.
+        if resp.status_code == 429 and is_daily_limit(resp.text):
+            raise DailyLimitReached(resp.text)
         if resp.status_code == 429:
             retry_after = float(resp.headers.get("retry-after") or 5)
             await asyncio.sleep(min(retry_after, 30))
             resp = await client.post(url, json=payload, headers=headers)
+            if resp.status_code == 429 and is_daily_limit(resp.text):
+                raise DailyLimitReached(resp.text)
         resp.raise_for_status()
         data = resp.json()
     content = data["choices"][0]["message"]["content"]
     usage = data.get("usage") or {}
     tokens = int(usage.get("total_tokens") or 0)
-    return content, settings.LLM_MODEL, tokens
+    return content, model, tokens
 
 
 async def _via_anthropic(prompt: str) -> tuple[str, str, int]:

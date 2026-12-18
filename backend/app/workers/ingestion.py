@@ -25,7 +25,7 @@ from app.models.repository import (
     RepositoryCategory,
     TechnologyCategory,
 )
-from app.services.ai_service import build_summary, generate_repo_insight
+from app.services.ai_service import build_summary, daily_limit_hit, generate_repo_insight, reset_daily_limits
 from app.services.github_service import (
     MONITORED_LANGUAGES,
     MONITORED_TOPICS,
@@ -537,7 +537,13 @@ async def _generate_ai_insights() -> int:
         rows = result.fetchall()
         logger.info("Generating insights for %d repos", len(rows))
 
-        for row in rows:
+        reset_daily_limits()
+        for i, row in enumerate(rows):
+            if daily_limit_hit():
+                logger.info(
+                    "AI daily limit reached on every model; %d write-ups wait for a later run", len(rows) - i
+                )
+                break
             repo_dict = dict(row._mapping)
             insight = await generate_repo_insight(repo_dict)
             # Space calls to respect the provider's requests-per-minute limit.
