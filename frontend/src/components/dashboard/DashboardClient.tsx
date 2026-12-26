@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCalls, getDashboard, getDigest, getRepository, getRepositoryMetrics, getSpikes } from "@/lib/api";
 import type { CallsResponse, CategoryMomentum, DashboardData, ExplainedSpike, RepoCard, StarCheck } from "@/lib/types";
@@ -27,6 +27,9 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
     queryKey: ["dashboard"],
     queryFn: getDashboard,
     initialData: initialData ?? undefined,
+    // Next's fetch cache gives the first visitor after a quiet spell the last response it
+    // stored, however old. Dating it by its own timestamp makes the browser fetch current data.
+    initialDataUpdatedAt: initialData ? Date.parse(initialData.generated_at) : undefined,
     staleTime: 5 * 60_000,
   });
 
@@ -124,7 +127,7 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
                   : ""
               }`
             : "Data collecting…"}
-          {data?.generated_at ? ` · updated ${new Date(data.generated_at).toLocaleTimeString()}` : ""}
+          {data?.generated_at && <UpdatedAt iso={data.generated_at} />}
           {" · "}
           <Link href="/rss.xml">RSS</Link>
         </div>
@@ -132,6 +135,15 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
       </>}
     </div>
   );
+}
+
+/** Date and time in the reader's own zone, so it is only filled in once in the browser. */
+function UpdatedAt({ iso }: { iso: string }) {
+  const [text, setText] = useState("");
+  useEffect(() => {
+    setText(new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }));
+  }, [iso]);
+  return text ? <> · updated {text}</> : null;
 }
 
 /** The front-page lead: biggest mover of the week, written up from its AI analysis. */

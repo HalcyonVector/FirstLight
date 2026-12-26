@@ -40,6 +40,7 @@ export function Opening({
     queryKey: ["calls"],
     queryFn: getCalls,
     initialData: initialCalls ?? undefined,
+    initialDataUpdatedAt: 0, // may be an old cached response, so always check once in the browser
     staleTime: 5 * 60_000,
     retry: false,
   });
@@ -47,6 +48,7 @@ export function Opening({
     queryKey: ["spikes", 7],
     queryFn: () => getSpikes(7),
     initialData: initialSpikes ? { spikes: initialSpikes } : undefined,
+    initialDataUpdatedAt: 0, // may be an old cached response, so always check once in the browser
     staleTime: 5 * 60_000,
     retry: false,
   });

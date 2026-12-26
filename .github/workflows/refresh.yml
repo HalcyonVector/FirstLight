@@ -49,3 +49,10 @@ jobs:
           ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
           ALERT_EMAIL_FROM: ${{ vars.ALERT_EMAIL_FROM || 'FirstLight <onboarding@resend.dev>' }}
         run: python scripts/refresh.py --insights
+
+      # The site keeps the last API responses and renews them only after someone visits.
+      # Wake the API, then visit once, so what it keeps is never days old.
+      - name: Renew the home page data
+        run: |
+          curl -fsS --max-time 90 -o /dev/null "${{ vars.RENDER_HEALTH_URL || 'https://gti-api-m8uj.onrender.com/health' }}" || true
+          curl -fsS --max-time 60 -o /dev/null "${{ vars.SITE_URL || 'https://firstlight-oss.vercel.app' }}/" || true
