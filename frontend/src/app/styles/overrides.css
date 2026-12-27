@@ -1,0 +1,447 @@
+/* Overrides for the component styles above, so they share the components layer:
+   in @layer base they silently lost to every components rule (call rows kept a
+   24px first column, compact rows kept full padding). */
+@layer components {
+  /* Rows and cards are real links now; keep them laid out like the old divs */
+  a.cat,
+  a.ri {
+    display: block;
+  }
+  button.chip {
+    background: none;
+  }
+  button.chip.on {
+    background: var(--ember);
+  }
+  .crumb a:hover {
+    color: var(--ember);
+  }
+  .msearch {
+    display: none;
+  }
+  .linkbtn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .linkbtn:hover,
+  .foot .fm a:hover {
+    color: var(--ember);
+  }
+  .foot .fm a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Leaderboard rank movement vs yesterday */
+  .lentry .rk {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+  }
+  .move {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 4px;
+    color: var(--dim2);
+    letter-spacing: 0.02em;
+  }
+  .move.up {
+    color: var(--gain);
+  }
+  .move.dn {
+    color: var(--loss);
+  }
+  .move.new {
+    color: var(--plasma);
+    text-transform: uppercase;
+  }
+  .lentry .rtwatch {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  /* Repo page */
+  .ractions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .signal {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    border: 1px solid var(--dim);
+    border-radius: 20px;
+    padding: 2px 10px;
+    cursor: help;
+  }
+  .signal.good {
+    color: var(--gain);
+    border-color: var(--gain);
+  }
+  .signal.warn {
+    color: var(--loss);
+    border-color: var(--loss);
+  }
+  .sigwhy {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim2);
+    margin-top: 12px;
+  }
+  .rangetabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .chartwrap {
+    position: relative;
+  }
+  .chartread {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim);
+    pointer-events: none;
+  }
+  .chartread b {
+    color: var(--fg);
+    font-size: 12px;
+  }
+  .bdrow {
+    display: grid;
+    grid-template-columns: 130px 1fr 70px;
+    gap: 12px;
+    align-items: center;
+    padding: 7px 0;
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+  }
+  .bdl {
+    color: var(--dim);
+  }
+  .bdbar,
+  .mbar {
+    height: 5px;
+    background: var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .bdbar i,
+  .mbar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ember2), var(--ember));
+  }
+  .bdv {
+    text-align: right;
+    color: var(--fg);
+  }
+  .bdv em {
+    color: var(--dim2);
+    font-style: normal;
+  }
+  .bdfoot {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--ember);
+    text-align: right;
+    margin-top: 10px;
+  }
+
+  /* Watchlist */
+  .wlactions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .wlmsg {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  /* Ask box */
+  .askbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 26px;
+    background: var(--panel);
+    border: 1px solid var(--rule2);
+    border-radius: 12px;
+    padding: 6px 6px 6px 16px;
+    transition: 0.25s var(--ease);
+  }
+  .askbox:focus-within {
+    border-color: var(--ember);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ember) 14%, transparent);
+  }
+  .askbox .ico {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 800;
+    color: var(--ember);
+    font-size: 18px;
+  }
+  .askbox input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--fg);
+    font-family: var(--font-display), sans-serif;
+    font-size: 17px;
+    padding: 9px 0;
+  }
+  .askbox input::placeholder {
+    color: var(--dim2);
+  }
+  .askbox button {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--ember);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .askbox button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .understood {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-family: var(--font-mono), monospace;
+    font-size: 12px;
+    color: var(--fg);
+  }
+  .understood em {
+    font-style: normal;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--plasma);
+  }
+
+  /* Front page */
+  .front {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+    gap: 46px;
+    margin-top: 6px;
+  }
+  .leadstory .big {
+    max-width: none;
+    font-size: clamp(34px, 4.6vw, 56px);
+  }
+  .leadstory .big a:hover {
+    color: var(--ember);
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    margin-top: 16px;
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .leadchart {
+    margin: 18px 0 6px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 16px 0 4px;
+  }
+  .leadstory .drop {
+    margin-top: 16px;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+  .leadstory .drop::first-letter {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 800;
+    font-size: 58px;
+    float: left;
+    line-height: 0.8;
+    padding: 7px 10px 0 0;
+    color: var(--ember);
+  }
+  .verdict {
+    font-family: var(--font-display), sans-serif;
+    font-size: 17px;
+    color: var(--fg);
+    border-left: 2px solid var(--ember);
+    padding: 6px 0 6px 16px;
+    margin-top: 16px;
+    line-height: 1.45;
+  }
+  .readmore {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ember);
+    border-bottom: 1px solid var(--rule2);
+  }
+  .readmore:hover {
+    border-color: var(--ember);
+  }
+  .frontside {
+    border-left: 1px solid var(--rule2);
+    padding-left: 26px;
+    padding-top: 30px;
+  }
+  .frontside .pg {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim2);
+  }
+  .lentry.compact {
+    padding: 10px 0;
+    gap: 10px;
+  }
+  .lentry.compact .rk {
+    font-size: 16px;
+  }
+  .lentry.compact .nm {
+    font-size: 15px;
+  }
+  .lentry.compact .ds {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    margin-top: 1px;
+  }
+  .tier2 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 8px;
+  }
+  .story {
+    display: block;
+    padding: 16px 22px 18px;
+    border-right: 1px solid var(--rule);
+    transition: 0.22s var(--ease);
+  }
+  .story:first-child {
+    padding-left: 0;
+  }
+  .story:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+  .story .skick {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ember);
+  }
+  .story h3 {
+    font-family: var(--font-display), sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-top: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .story:hover h3 {
+    color: var(--ember);
+  }
+  .story p {
+    font-size: 13.5px;
+    color: var(--dim);
+    margin-top: 8px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .story .smeta {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim2);
+    margin-top: 10px;
+  }
+  .story .smeta b {
+    color: var(--gain);
+  }
+  .rulehead a.meta:hover {
+    color: var(--ember);
+  }
+  .callrec {
+    font-size: 13px;
+    color: var(--dim);
+    margin: 12px 0 4px;
+  }
+  .callrec b {
+    color: var(--gain);
+  }
+  .emptyline {
+    font-size: 13px;
+    color: var(--dim2);
+    padding: 12px 0;
+    line-height: 1.5;
+  }
+  .sidelabel {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim2);
+    padding: 11px 0 0;
+  }
+  .reltag {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--plasma);
+    border: 1px solid var(--plasmaDim);
+    border-radius: 4px;
+    padding: 1px 6px;
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

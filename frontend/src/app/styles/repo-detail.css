@@ -1,0 +1,391 @@
+@layer components {
+  /* ---- repo detail ---- */
+  .rhero {
+    margin-top: 34px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--rule2);
+  }
+  .crumb {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--dim2);
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .crumb:hover {
+    color: var(--ember);
+  }
+  .rhero h1 {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 800;
+    font-size: clamp(30px, 4.4vw, 48px);
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+  .rhero h1 .ow {
+    color: var(--dim);
+  }
+  .rdesc {
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--dim);
+    margin-top: 12px;
+    max-width: 64ch;
+  }
+  .rmeta {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim);
+    align-items: center;
+  }
+  .rmeta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rmeta .langdot {
+    width: 9px;
+    height: 9px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 26px;
+    border: 1px solid var(--rule2);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .metrics .mc {
+    padding: 20px;
+    border-right: 1px solid var(--rule);
+  }
+  .metrics .mc:last-child {
+    border-right: none;
+  }
+  .metrics .mv {
+    font-family: var(--font-display), sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .metrics .mv.e {
+    color: var(--ember);
+  }
+  .metrics .md {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim2);
+    margin-top: 8px;
+  }
+  .metrics .mch {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    margin-top: 4px;
+  }
+  .detailgrid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 46px;
+    margin-top: 38px;
+  }
+  .chartcard {
+    border: 1px solid var(--rule2);
+    border-radius: 14px;
+    padding: 22px;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--panel) 60%, transparent),
+      transparent
+    );
+  }
+  .chartcard h4 {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .insight h4 {
+    font-family: var(--font-display), sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ember);
+    margin: 22px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .insight h4::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ember);
+    box-shadow: 0 0 8px var(--glow);
+  }
+  .insight p {
+    color: var(--fg);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+  .insight .verdict {
+    font-family: var(--font-display), sans-serif;
+    font-size: 17px;
+    color: var(--fg);
+    border-left: 2px solid var(--ember);
+    padding: 6px 0 6px 16px;
+    margin-top: 20px;
+    line-height: 1.45;
+  }
+  .compet {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .compet a {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim);
+    border: 1px solid var(--rule2);
+    border-radius: 7px;
+    padding: 6px 11px;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+  .compet a:hover {
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+  .aitag {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--plasma);
+    border: 1px solid var(--plasmaDim);
+    border-radius: 20px;
+    padding: 3px 9px;
+    margin-left: auto;
+  }
+
+  /* ---- command palette ---- */
+  .cmdk {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14vh;
+    background: color-mix(in srgb, var(--bg2) 70%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .cmdbox {
+    width: min(560px, 90vw);
+    background: var(--panel);
+    border: 1px solid var(--rule2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+  }
+  .cmdbox input {
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 20px 22px;
+    color: var(--fg);
+    font-family: var(--font-display), sans-serif;
+    font-size: 19px;
+    outline: none;
+  }
+  .cres {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .cr {
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cr:hover,
+  .cr[aria-selected="true"] {
+    background: var(--panel2);
+  }
+  .cr .cn {
+    font-family: var(--font-display), sans-serif;
+    font-size: 15px;
+  }
+  .cr .cg {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--gain);
+  }
+
+  /* ---- misc ---- */
+  .note {
+    font-size: 12.5px;
+    color: var(--dim);
+    border-left: 2px solid var(--ember);
+    padding: 8px 0 8px 15px;
+    margin: 26px 0 4px;
+    line-height: 1.5;
+  }
+  .foot {
+    margin-top: 60px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule2);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .foot .fb {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .foot .fm {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim2);
+  }
+  .skel {
+    background: linear-gradient(90deg, var(--panel) 25%, var(--panel2) 50%, var(--panel) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 6px;
+  }
+  .fade-up {
+    animation: fadeUp 0.5s var(--ease) both;
+  }
+
+  /* ---- watch button ---- */
+  .watchbtn {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    border: 1px solid var(--rule2);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    background: none;
+    transition: 0.22s var(--ease);
+  }
+  .watchbtn:hover {
+    border-color: var(--ember);
+    color: var(--ember);
+  }
+  .watchbtn.on {
+    color: var(--ember);
+    border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+    background: color-mix(in srgb, var(--ember) 12%, transparent);
+  }
+  .watchicon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--dim2);
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 4px;
+    transition: 0.2s var(--ease);
+  }
+  .watchicon:hover {
+    color: var(--ember);
+    transform: scale(1.15);
+  }
+  .watchicon.on {
+    color: var(--ember);
+  }
+
+  /* ---- alert bar ---- */
+  .alertbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 26px;
+    padding: 16px 18px;
+    border: 1px solid var(--rule2);
+    border-radius: 12px;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--panel) 60%, transparent),
+      transparent
+    );
+  }
+  .alertctl {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .alertok {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gain);
+  }
+  .alertoff {
+    font-family: var(--font-mono), monospace;
+    font-size: 11px;
+    color: var(--dim2);
+  }
+  .thresh {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .thresh b {
+    color: var(--ember);
+  }
+  .thresh input[type="range"] {
+    accent-color: var(--ember);
+    width: 130px;
+  }
+  .alertbar .fm {
+    font-family: var(--label);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim2);
+  }
+}

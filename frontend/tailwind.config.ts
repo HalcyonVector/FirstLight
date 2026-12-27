@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Styling for this app lives primarily in globals.css as CSS-variable-driven
+ * Styling for this app lives primarily in globals.css and styles/ as CSS-variable-driven
  * editorial component classes (dusk/paper themes). Tailwind is kept for layout
  * utilities and font-family bindings to the next/font CSS variables.
  */
