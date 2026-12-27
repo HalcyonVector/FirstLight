@@ -57,6 +57,8 @@ async def list_repositories(
         "latest_stars": "r.latest_stars",
     }[sort]
 
+    # r.id breaks ties: thousands of repos gain 0 stars a day, and without it a repo
+    # can show up on two pages or on none. Plain DESC (no NULLS LAST) matches the indexes.
     query = text(f"""
         SELECT r.id, r.full_name, r.owner, r.name, r.description, r.language,
                r.latest_stars, r.stars_gained_today, r.stars_gained_week,
@@ -65,7 +67,7 @@ async def list_repositories(
         FROM repositories r
         {category_join}
         WHERE {where}
-        ORDER BY {sort_col} DESC NULLS LAST
+        ORDER BY {sort_col} DESC, r.id
         LIMIT :limit OFFSET :offset
     """)
 

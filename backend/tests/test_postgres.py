@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from app.api.v1.repositories import list_repositories
 from app.core.schema_upgrade import ensure_schema
 from app.workers.enrichment import _growth_rows
 from app.workers.explainers import BACKTEST_SQL
@@ -112,5 +113,29 @@ def test_cleanup_removes_only_the_listed_calls():
             await ensure_schema(s)
             rows = (await s.execute(text("SELECT repository_id, accel FROM breakout_calls"))).fetchall()
             assert {r[0]: float(r[1]) for r in rows} == {1170: 4.08, 334: 3.0, 9999: 3.0}
+
+    run(check)
+
+
+@pytest.mark.parametrize("sort", ["stars_gained_today", "stars_gained_week", "momentum_score", "latest_stars"])
+def test_pages_show_every_tied_repo_exactly_once(monkeypatch, sort):
+    async def no_cache(*_args, **_kwargs):
+        return None
+
+    monkeypatch.setattr("app.api.v1.repositories.cache_get", no_cache)
+    monkeypatch.setattr("app.api.v1.repositories.cache_set", no_cache)
+
+    async def check(s):
+        # Inserted out of id order, all tied except one.
+        for rid in [*range(2, 301, 2), *range(1, 301, 2)]:
+            await add_repo(s, rid, [])
+        await s.execute(text(f"UPDATE repositories SET {sort} = 50 WHERE id <> 77"))
+        await s.execute(text(f"UPDATE repositories SET {sort} = 90 WHERE id = 77"))
+
+        seen = []
+        for page in range(1, 16):
+            result = await list_repositories(sort=sort, language=None, category=None, page=page, limit=20, db=s)
+            seen += [item["id"] for item in result["items"]]
+        assert seen == [77, *(i for i in range(1, 301) if i != 77)]
 
     run(check)
