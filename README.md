@@ -249,8 +249,8 @@ How a breakout call is made and scored:
 ## Testing
 
 ```bash
-cd backend && python -m pytest -q      # 59 tests
-cd frontend && npm test                # 21 tests
+cd backend && python -m pytest -q      # 78 tests
+cd frontend && npm test                # 25 tests
 ```
 
 **Backend (pytest):** the momentum algorithm, GitHub response parsing and AI output coercion; spike detection (a jump against the repository's own baseline, neighbouring days merged, steady repositories ignored); Hacker News, Lobsters and Bluesky matching, including the arXiv homepage case and `foo/bar` never matching `foo/barista`; the logistic model learning a planted signal, refusing thin history and falling back to the average on noise; calibration bins and Brier scores; hype curves and their per-category summary; the star check verdicts built from live numbers; the stars radar; question parsing for Ask; the health check; and the lifetime star series.
