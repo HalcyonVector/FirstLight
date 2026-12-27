@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { formatStat, formatDelta, getLanguageColor, scoreColor, relativeTime } from "./utils";
+import {
+  formatStat,
+  formatDelta,
+  getLanguageColor,
+  scoreColor,
+  relativeTime,
+  formatCount,
+} from "./utils";
 
 describe("formatStat", () => {
   it("passes small numbers through", () => {
@@ -34,6 +41,12 @@ describe("scoreColor", () => {
     expect(scoreColor(65)).toBe("text-score-high");
     expect(scoreColor(45)).toBe("text-score-mid");
     expect(scoreColor(10)).toBe("text-score-low");
+  });
+});
+
+describe("formatCount", () => {
+  it("ignores the locale of the browser", () => {
+    expect(formatCount(1234567)).toBe("1,234,567");
   });
 });
 

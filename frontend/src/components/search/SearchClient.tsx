@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { search as searchApi, getLanguages } from "@/lib/api";
-import { formatDelta, getLanguageColor } from "@/lib/utils";
+import { formatCount, formatDelta, getLanguageColor } from "@/lib/utils";
 
 export function SearchClient() {
   const router = useRouter();
@@ -114,7 +114,7 @@ export function SearchClient() {
 
       {data && debounced.trim().length >= 2 && (
         <div className="tookms">
-          {data.total_repos.toLocaleString()} results · took {data.took_ms}ms
+          {formatCount(data.total_repos)} results · took {data.took_ms}ms
           {isFetching ? " · updating…" : ""}
         </div>
       )}

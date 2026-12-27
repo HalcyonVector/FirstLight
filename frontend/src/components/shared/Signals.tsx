@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getStarChecks } from "@/lib/api";
 import type { Lifecycle, StarCheck } from "@/lib/types";
 import { readFollows, subscribeFollows, toggleFollow, type Follows } from "@/lib/follows";
+import { formatCount } from "@/lib/utils";
 
 const STAGE_HELP: Record<Lifecycle, string> = {
   breakout: "Stars this week are well above its recent weekly average",
@@ -44,7 +45,7 @@ export function StarFlag({ check }: { check?: StarCheck }) {
   return (
     <span
       className="starflag"
-      title={`${check.stars_week.toLocaleString()} stars but ${check.forks_week.toLocaleString()} forks this week${
+      title={`${formatCount(check.stars_week)} stars but ${formatCount(check.forks_week)} forks this week${
         typical ? `; fast-growing repos usually get 1 fork per ${typical} stars` : ""
       }`}
     >

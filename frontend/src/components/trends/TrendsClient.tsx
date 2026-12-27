@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getRadar } from "@/lib/api";
 import type { RadarCategory } from "@/lib/types";
-import { formatDelta } from "@/lib/utils";
+import { formatCount, formatDelta } from "@/lib/utils";
 import { HypeTable } from "./HypeTable";
 
 type Status = "rising" | "stable" | "declining";
@@ -67,7 +67,7 @@ export function TrendsClient() {
                 <div>
                   <div className="tn">{c.category.name}</div>
                   <div className="td">
-                    {c.repo_count.toLocaleString()} repos · {formatDelta(c.stars_gained_week)} stars
+                    {formatCount(c.repo_count)} repos · {formatDelta(c.stars_gained_week)} stars
                     this week
                   </div>
                 </div>

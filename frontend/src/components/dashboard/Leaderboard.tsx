@@ -3,7 +3,7 @@
 /** Leaderboard entries and category cards. */
 import Link from "next/link";
 import type { RepoCard, StarCheck, CategoryMomentum } from "@/lib/types";
-import { formatDelta } from "@/lib/utils";
+import { formatCount, formatDelta } from "@/lib/utils";
 import { WatchButton } from "@/components/shared/WatchButton";
 import { StarFlag } from "@/components/shared/Signals";
 import { Sparkline } from "@/components/shared/Sparkline";
@@ -76,7 +76,7 @@ export function CategoryCard({ c }: { c: CategoryMomentum }) {
       <div className="cn">{c.category.name}</div>
       <div className="cs">
         <span className={`pill ${status}`}>{status}</span>
-        <span>{c.repo_count.toLocaleString()} repos</span>
+        <span>{formatCount(c.repo_count)} repos</span>
       </div>
       <div className="score">{Math.round(c.momentum_score)}</div>
       <div className="sub" style={c.stars_gained_week ? undefined : { color: "var(--dim2)" }}>

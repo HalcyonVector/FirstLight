@@ -55,6 +55,12 @@ export function getLanguageColor(language: string | null): string {
   return (language && LANGUAGE_COLORS[language]) ?? "#6b7280";
 }
 
+/** Whole number with separators. The locale is fixed because the server and the browser must
+ *  write the same text: a German browser would turn 1,234 into 1.234 and React would complain. */
+export function formatCount(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
 /** Relative time */
 export function relativeTime(dateStr: string): string {
   const d = new Date(dateStr);

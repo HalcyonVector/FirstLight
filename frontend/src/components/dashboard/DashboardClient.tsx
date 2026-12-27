@@ -6,6 +6,7 @@ import { getDashboard } from "@/lib/api";
 import type { DashboardData, CallsResponse, ExplainedSpike } from "@/lib/types";
 import type { SkyData } from "@/lib/sky";
 import { formatDelta } from "@/lib/utils";
+import { shortDate } from "@/components/shared/Charts";
 import { useStarChecks, AskBox } from "@/components/shared/Signals";
 import { Opening } from "@/components/dashboard/Opening";
 import { useSparklines } from "@/hooks/useSparklines";
@@ -132,12 +133,10 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
             <div className="fb">
               First<span style={{ color: "var(--ember)" }}>Light</span>
             </div>
-            <div className="fm" suppressHydrationWarning>
+            <div className="fm">
               {data?.snapshot_days
                 ? `${data.snapshot_days} daily snapshot${data.snapshot_days === 1 ? "" : "s"}${
-                    data.data_since
-                      ? ` since ${new Date(data.data_since).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
-                      : ""
+                    data.data_since ? ` since ${shortDate(data.data_since)}` : ""
                   }`
                 : "Data collecting…"}
               {data?.generated_at && <UpdatedAt iso={data.generated_at} />}

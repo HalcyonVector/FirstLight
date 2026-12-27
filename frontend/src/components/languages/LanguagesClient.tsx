@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getLanguages } from "@/lib/api";
-import { formatStat, formatDelta, getLanguageColor } from "@/lib/utils";
+import { formatCount, formatStat, formatDelta, getLanguageColor } from "@/lib/utils";
 
 export function LanguagesClient() {
   const { data, isLoading } = useQuery({
@@ -52,7 +52,7 @@ export function LanguagesClient() {
                   {l.language}
                 </div>
                 <div className="td">
-                  {l.repo_count.toLocaleString()} repos · {formatStat(l.total_stars)} total stars
+                  {formatCount(l.repo_count)} repos · {formatStat(l.total_stars)} total stars
                 </div>
               </div>
               <div className="tspark" style={{ display: "flex", alignItems: "center" }}>

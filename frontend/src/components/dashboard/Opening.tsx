@@ -7,7 +7,7 @@ import { getCalls, getSpikes } from "@/lib/api";
 import type { CallsResponse, ExplainedSpike } from "@/lib/types";
 import { shortName, toSkyCalls, type SkyData } from "@/lib/sky";
 import { useSky } from "@/hooks/useSky";
-import { formatStat } from "@/lib/utils";
+import { formatCount, formatStat } from "@/lib/utils";
 import { spikeCauseLine } from "@/lib/markers";
 import { shortDate } from "@/components/shared/Charts";
 import { StarSky, horizonShare } from "@/components/shared/StarSky";
@@ -63,7 +63,7 @@ export function Opening({
     .sort((a, b) => b.called_on.localeCompare(a.called_on) || b.accel - a.accel)[0];
   const spike = spikes?.spikes?.find((s) => s.causes.length > 0);
   const due = firstResultBy(calls);
-  const total = sky.total.toLocaleString("en-US");
+  const total = formatCount(sky.total);
 
   return (
     <>

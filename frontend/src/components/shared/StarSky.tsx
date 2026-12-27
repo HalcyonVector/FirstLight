@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { layoutSky, shortName, type SkyCall, type SkyFrame, type SkyPoint } from "@/lib/sky";
-import { formatStat } from "@/lib/utils";
+import { formatCount, formatStat } from "@/lib/utils";
 import { useStarChecks } from "@/components/shared/Signals";
 
 const WIDE: SkyFrame = { w: 760, h: 520, pad: { l: 14, r: 44, t: 18, b: 40 }, names: 7, font: 13 };
@@ -161,7 +161,7 @@ function SkyMap({
         <g className="skyline" aria-hidden="true">
           {/* On phones the dots reach this far left, so the label goes under the line. */}
           <text x={0} y={l.horizonY + (narrow ? 21 : -10)}>
-            Weekly top {points.length} starts at +{l.cutoff.toLocaleString("en-US")}
+            Weekly top {points.length} starts at +{formatCount(l.cutoff)}
           </text>
           {!narrow && (
             <text className="below" x={0} y={l.horizonY + 21}>

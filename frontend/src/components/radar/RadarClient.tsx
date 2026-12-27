@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getRadar } from "@/lib/api";
 import type { RadarCategory } from "@/lib/types";
-import { formatDelta } from "@/lib/utils";
+import { formatCount, formatDelta } from "@/lib/utils";
 
 export function RadarClient() {
   const { data, isLoading } = useQuery({
@@ -206,7 +206,7 @@ function Rail({
               <div className="rn">{c.category.name}</div>
               <div className="rm">
                 {Math.round(c.momentum_score)} momentum · {formatDelta(c.change_vs_last_week)} wow ·{" "}
-                {c.repo_count.toLocaleString()} repos
+                {formatCount(c.repo_count)} repos
               </div>
             </Link>
           ))}
