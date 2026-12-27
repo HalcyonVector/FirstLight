@@ -264,7 +264,7 @@
   }
   .sresult {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 18px;
     align-items: center;
     padding: 18px 0;
@@ -284,6 +284,7 @@
     font-family: var(--font-display), sans-serif;
     font-size: 19px;
     font-weight: 500;
+    overflow-wrap: anywhere;
   }
   .sresult:hover .sn {
     color: var(--ember);
@@ -293,6 +294,7 @@
     color: var(--dim);
     margin-top: 3px;
     max-width: 64ch;
+    overflow-wrap: anywhere;
   }
   .sresult .st {
     display: flex;

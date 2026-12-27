@@ -256,7 +256,7 @@
 @media (max-width: 900px) {
   .front,
   .tier2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .frontside {
     border-left: none;
@@ -343,7 +343,7 @@
   .panelrow,
   .radarwrap,
   .detailgrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 30px;
   }
   .catgrid {

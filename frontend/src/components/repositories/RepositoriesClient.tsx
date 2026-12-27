@@ -36,7 +36,7 @@ export function RepositoriesClient() {
     [params, router],
   );
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError } = useQuery({
     queryKey: ["repositories", sort, language, page],
     queryFn: () =>
       getRepositories({
@@ -51,7 +51,7 @@ export function RepositoriesClient() {
 
   const items = data?.items ?? [];
   const pages = data?.pages ?? 1;
-  const total = data?.total ?? 0;
+  const totalLabel = data ? `${formatStat(data.total)} repositories` : "Repositories";
   const sparks = useSparklines(items.map((r) => r.id));
   const { data: langData } = useQuery({
     queryKey: ["languages"],
@@ -74,8 +74,8 @@ export function RepositoriesClient() {
         The <span className="ember">index.</span>
       </h1>
       <p className="standfirst">
-        {formatStat(total)} repositories under watch. Sort by velocity or footprint, filter by
-        language, and page through the whole board.
+        {totalLabel} under watch. Sort by velocity or footprint, filter by language, and page
+        through the whole board.
       </p>
 
       <div className="filters" style={{ marginTop: 22 }}>
@@ -107,12 +107,18 @@ export function RepositoriesClient() {
       <div className="rulehead">
         {sortLabel}
         <span className="meta">
-          page {page} of {pages}
+          {data ? `page ${page} of ${pages}` : `page ${page}`}
           {isFetching ? " · updating…" : ""}
         </span>
       </div>
 
-      {items.length === 0 ? (
+      {!data ? (
+        <div className="note" role="status">
+          {isError
+            ? "The repository list could not be loaded. Try again in a minute."
+            : "Loading repositories…"}
+        </div>
+      ) : items.length === 0 ? (
         <div className="note">No repositories match these filters yet.</div>
       ) : (
         <div>
@@ -159,9 +165,7 @@ export function RepositoriesClient() {
         >
           ← Prev
         </button>
-        <span className="pagerinfo">
-          {page} / {pages}
-        </span>
+        <span className="pagerinfo">{data ? `${page} / ${pages}` : page}</span>
         <button
           className="pagerbtn"
           disabled={page >= pages}
@@ -172,7 +176,7 @@ export function RepositoriesClient() {
       </div>
 
       <div className="foot">
-        <div className="fb">{formatStat(total)} repositories</div>
+        <div className="fb">{totalLabel}</div>
         <div className="fm">20 per page · refreshed every 6 hours</div>
       </div>
     </div>
