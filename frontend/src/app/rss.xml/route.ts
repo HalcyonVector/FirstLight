@@ -18,7 +18,7 @@ function item(r: RepoCard, kind: string): string {
   const link = `${SITE}/repos/${r.id}`;
   const title = `${r.full_name} · +${r.stars_gained_week.toLocaleString()} stars/wk`;
   const desc = `${r.description ?? "No description."} — momentum ${Math.round(
-    r.momentum_score
+    r.momentum_score,
   )}, ${kind}. Language: ${r.language ?? "n/a"}.`;
   return `    <item>
       <title>${esc(title)}</title>

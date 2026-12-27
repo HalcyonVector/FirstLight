@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { causeStats, milestoneMarkers, releaseMarkers, spikeCauseLine, spikeMarkers } from "./markers";
+import {
+  causeStats,
+  milestoneMarkers,
+  releaseMarkers,
+  spikeCauseLine,
+  spikeMarkers,
+} from "./markers";
 
 const days = ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04"].map((date) => ({ date }));
 
@@ -18,7 +24,12 @@ describe("releaseMarkers", () => {
     expect(m).toEqual([{ index: 2, label: "Released v2", kind: "release" }]);
   });
   it("skips prereleases and releases before the range", () => {
-    expect(releaseMarkers(days, [rel("v0", "2026-09-01T00:00:00Z"), rel("rc", "2026-10-02T00:00:00Z", true)])).toEqual([]);
+    expect(
+      releaseMarkers(days, [
+        rel("v0", "2026-09-01T00:00:00Z"),
+        rel("rc", "2026-10-02T00:00:00Z", true),
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -35,7 +46,12 @@ describe("milestoneMarkers", () => {
 describe("spikeMarkers", () => {
   type Cause = import("./types").SpikeCause;
   const hn: Cause = { kind: "hn", title: "Show HN", url: null, at: null, points: 412 };
-  const spike = (date: string, causes: Cause[] = [hn]) => ({ date, gain: 2500, baseline: 70, causes });
+  const spike = (date: string, causes: Cause[] = [hn]) => ({
+    date,
+    gain: 2500,
+    baseline: 70,
+    causes,
+  });
 
   it("labels a spike with its cause", () => {
     expect(spikeMarkers(days, [spike("2026-10-02")])).toEqual([
@@ -48,7 +64,14 @@ describe("spikeMarkers", () => {
     expect(spikeCauseLine(spike("2026-10-02", []))).toBe("+2.5k stars in a day");
   });
   it("names Lobsters and Bluesky causes with their own units", () => {
-    const sky: Cause = { kind: "bluesky", title: "look", url: null, at: null, points: 90, comments: 4 };
+    const sky: Cause = {
+      kind: "bluesky",
+      title: "look",
+      url: null,
+      at: null,
+      points: 90,
+      comments: 4,
+    };
     expect(spikeCauseLine(spike("2026-10-02", [sky]))).toBe("Bluesky · 90 likes");
     expect(causeStats(sky)).toBe("90 likes · 4 reposts");
   });

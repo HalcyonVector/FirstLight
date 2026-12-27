@@ -5,20 +5,37 @@ import { useEffect, useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { getRepository, getRepositoryMetrics, getSimilarRepos, getStarHistory } from "@/lib/api";
 import { addRecentRepo } from "@/lib/recent";
-import type { DailyMetric, HypeCurve, MomentumBreakdown, RepoDetail, RepoStarCheck, StarSpike } from "@/lib/types";
+import type {
+  DailyMetric,
+  HypeCurve,
+  MomentumBreakdown,
+  RepoDetail,
+  RepoStarCheck,
+  StarSpike,
+} from "@/lib/types";
 import { formatStat, formatDelta, getLanguageColor, relativeTime } from "@/lib/utils";
 import { parseCompetitors } from "@/lib/chart";
 import { WatchButton } from "@/components/shared/WatchButton";
 import { AreaChart, BarChart, shortDate } from "@/components/shared/Charts";
 import { LifecycleChip, OddsChip } from "@/components/shared/Signals";
-import { CAUSE_LABEL, causeStats, milestoneMarkers, releaseMarkers, spikeMarkers } from "@/lib/markers";
+import {
+  CAUSE_LABEL,
+  causeStats,
+  milestoneMarkers,
+  releaseMarkers,
+  spikeMarkers,
+} from "@/lib/markers";
 
 type Range = "30d" | "90d" | "all";
 
 export function RepoDetailClient({ id }: { id: number }) {
   const [range, setRange] = useState<Range>("90d");
 
-  const { data: repo, isLoading, isError } = useQuery({
+  const {
+    data: repo,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["repo", id],
     queryFn: () => getRepository(id),
     staleTime: 5 * 60_000,
@@ -34,7 +51,11 @@ export function RepoDetailClient({ id }: { id: number }) {
   });
 
   // Lifetime stars come from GitHub's weekly history, fetched only when asked for.
-  const { data: lifetime, isFetching: lifetimeLoading, isError: lifetimeError } = useQuery({
+  const {
+    data: lifetime,
+    isFetching: lifetimeLoading,
+    isError: lifetimeError,
+  } = useQuery({
     queryKey: ["star-history", id],
     queryFn: () => getStarHistory(id),
     enabled: range === "all",
@@ -114,6 +135,7 @@ export function RepoDetailClient({ id }: { id: number }) {
         </div>
         <div className="rtitle">
           {/* GitHub serves owner avatars publicly; plain <img> avoids next/image remote config. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="ravatar"
             src={`https://github.com/${repo.owner}.png?size=96`}
@@ -135,7 +157,9 @@ export function RepoDetailClient({ id }: { id: number }) {
             </span>
           )}
           {repo.license && <span>{repo.license}</span>}
-          {repo.github_created_at && <span>◇ Created {new Date(repo.github_created_at).getFullYear()}</span>}
+          {repo.github_created_at && (
+            <span>◇ Created {new Date(repo.github_created_at).getFullYear()}</span>
+          )}
           {repo.last_synced_at && <span>↻ Synced {relativeTime(repo.last_synced_at)}</span>}
           <LifecycleChip stage={repo.lifecycle} />
           {repo.categories[0] && (
@@ -152,10 +176,20 @@ export function RepoDetailClient({ id }: { id: number }) {
       </div>
 
       <div className="metrics">
-        <Metric v={formatStat(repo.latest_stars)} d="Stars" chg={`${formatDelta(repo.stars_gained_week)} / wk`} ember />
+        <Metric
+          v={formatStat(repo.latest_stars)}
+          d="Stars"
+          chg={`${formatDelta(repo.stars_gained_week)} / wk`}
+          ember
+        />
         <Metric v={formatStat(repo.latest_forks)} d="Forks" chg="" />
         <Metric v={contributors ? formatStat(contributors) : "—"} d="Contributors" chg="" />
-        <Metric v={String(Math.round(repo.momentum_score))} d="Momentum" chg={`${formatDelta(repo.stars_gained_today)} today`} ember />
+        <Metric
+          v={String(Math.round(repo.momentum_score))}
+          d="Momentum"
+          chg={`${formatDelta(repo.stars_gained_today)} today`}
+          ember
+        />
       </div>
 
       <div className="chartcard herochart">
@@ -163,12 +197,17 @@ export function RepoDetailClient({ id }: { id: number }) {
           <span>
             Stars over time
             <span className="legend">
-              <i className="release" /> release <i className="milestone" /> milestone <i className="spike" /> spike
+              <i className="release" /> release <i className="milestone" /> milestone{" "}
+              <i className="spike" /> spike
             </span>
           </span>
           <span className="rangetabs" role="group" aria-label="Chart range">
             {(["30d", "90d", "all"] as Range[]).map((r) => (
-              <button key={r} className={`chip ${range === r ? "on" : ""}`} onClick={() => setRange(r)}>
+              <button
+                key={r}
+                className={`chip ${range === r ? "on" : ""}`}
+                onClick={() => setRange(r)}
+              >
                 {r === "30d" ? "30 days" : r === "90d" ? "90 days" : "All time"}
               </button>
             ))}
@@ -198,7 +237,9 @@ export function RepoDetailClient({ id }: { id: number }) {
         ) : starsSeries.length > 2 ? (
           <AreaChart values={starsSeries} labels={dayLabels} markers={markers} height={200} />
         ) : (
-          <div className="note" style={{ margin: 0 }}>Metrics will appear once daily snapshots accumulate.</div>
+          <div className="note" style={{ margin: 0 }}>
+            Metrics will appear once daily snapshots accumulate.
+          </div>
         )}
       </div>
 
@@ -217,7 +258,9 @@ export function RepoDetailClient({ id }: { id: number }) {
                 format={(v) => formatDelta(v)}
               />
             ) : (
-              <div className="note" style={{ margin: 0 }}>No daily velocity recorded yet.</div>
+              <div className="note" style={{ margin: 0 }}>
+                No daily velocity recorded yet.
+              </div>
             )}
           </div>
           <div className="chartcard" style={{ marginTop: 22 }}>
@@ -227,7 +270,9 @@ export function RepoDetailClient({ id }: { id: number }) {
             {momentumSeries.length > 1 ? (
               <AreaChart values={momentumSeries} labels={weekLabels} format={(v) => v.toFixed(0)} />
             ) : (
-              <div className="note" style={{ margin: 0 }}>Momentum history builds each week.</div>
+              <div className="note" style={{ margin: 0 }}>
+                Momentum history builds each week.
+              </div>
             )}
           </div>
           {repo.momentum_breakdown && (
@@ -350,7 +395,12 @@ export function RepoDetailClient({ id }: { id: number }) {
           Compare with…
         </Link>
         {repo.homepage_url && (
-          <a className="watchbtn hidesm" href={repo.homepage_url} target="_blank" rel="noopener noreferrer">
+          <a
+            className="watchbtn hidesm"
+            href={repo.homepage_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Homepage ↗
           </a>
         )}
@@ -362,7 +412,9 @@ export function RepoDetailClient({ id }: { id: number }) {
       <div className="foot">
         <div className="fb">{repo.full_name}</div>
         <div className="fm">
-          {repo.last_synced_at ? `Last synced ${relativeTime(repo.last_synced_at)}` : "Not synced yet"}
+          {repo.last_synced_at
+            ? `Last synced ${relativeTime(repo.last_synced_at)}`
+            : "Not synced yet"}
           {" · "}
           <BadgeCopy id={repo.id} />
         </div>
@@ -449,7 +501,13 @@ function WhyItJumped({ spikes }: { spikes: StarSpike[] }) {
           <div className="spikecauses">
             {s.causes.length ? (
               s.causes.map((c, i) => (
-                <a key={i} href={c.url ?? undefined} target="_blank" rel="noopener noreferrer" className={`cause ${c.kind}`}>
+                <a
+                  key={i}
+                  href={c.url ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`cause ${c.kind}`}
+                >
                   <span className="ck">{CAUSE_LABEL[c.kind]}</span>
                   <span className="ct">{c.title}</span>
                   {c.kind !== "release" && <span className="cm">{causeStats(c)}</span>}
@@ -457,8 +515,8 @@ function WhyItJumped({ spikes }: { spikes: StarSpike[] }) {
               ))
             ) : (
               <span className="nocause">
-                No public trigger found on Hacker News, Lobsters, Bluesky or in releases. It may have come from
-                X, YouTube or a newsletter, which can&apos;t be searched for free.
+                No public trigger found on Hacker News, Lobsters, Bluesky or in releases. It may
+                have come from X, YouTube or a newsletter, which can&apos;t be searched for free.
               </span>
             )}
           </div>
@@ -524,10 +582,10 @@ function StarCheck({ q }: { q: RepoStarCheck }) {
         <span className="bdv">{rel}%</span>
       </div>
       <p className="sigwhy">
-        {formatStat(q.stars_week)} stars and {formatStat(q.forks_week)} forks this week, {per(ratio)}. Fast-growing
-        repos usually get {per(q.typical_ratio)}. Bought stars rarely come with forks, so a big gap is a warning
-        sign, not proof. (GitHub stopped publishing who starred a repo in June 2026, so this is the check that
-        remains.)
+        {formatStat(q.stars_week)} stars and {formatStat(q.forks_week)} forks this week,{" "}
+        {per(ratio)}. Fast-growing repos usually get {per(q.typical_ratio)}. Bought stars rarely
+        come with forks, so a big gap is a warning sign, not proof. (GitHub stopped publishing who
+        starred a repo in June 2026, so this is the check that remains.)
       </p>
     </div>
   );

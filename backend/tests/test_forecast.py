@@ -75,11 +75,16 @@ def _samples(n: int, seed: int = 7) -> list[dict]:
     for i in range(n):
         accel = rng.uniform(2.5, 30)
         p = 1 / (1 + math.exp(-(-3 + 1.5 * math.log(accel))))
-        out.append({
-            "date": date(2026, 8, 1) + timedelta(days=i % 60),
-            "accel": accel, "gain7": rng.randint(150, 3000), "stars": rng.randint(200, 4900),
-            "age": rng.randint(5, 360), "hit": rng.random() < p,
-        })
+        out.append(
+            {
+                "date": date(2026, 8, 1) + timedelta(days=i % 60),
+                "accel": accel,
+                "gain7": rng.randint(150, 3000),
+                "stars": rng.randint(200, 4900),
+                "age": rng.randint(5, 360),
+                "hit": rng.random() < p,
+            }
+        )
     return out
 
 
@@ -90,8 +95,8 @@ def test_train_and_backtest_learns_the_signal_and_scores_it():
     assert bt["test_n"] == 180
     assert bt["brier"] <= bt["brier_base"]  # beats always predicting the base rate
     assert bt["top_third_rate"] >= bt["base_rate"]
-    low = predict(result["model"], [0.92, 6.0, 7.0, 4.0])   # accel ~2.5
-    high = predict(result["model"], [3.3, 6.0, 7.0, 4.0])   # accel ~27
+    low = predict(result["model"], [0.92, 6.0, 7.0, 4.0])  # accel ~2.5
+    high = predict(result["model"], [3.3, 6.0, 7.0, 4.0])  # accel ~27
     assert high > low
 
 
@@ -110,8 +115,10 @@ def test_calibration_bins_and_brier():
 
 def test_hype_curve_finds_peak_and_halving():
     d0 = date(2026, 9, 1)
-    pts = [(d0 + timedelta(days=i), g, c) for i, (g, c) in enumerate(
-        [(100, 5), (900, 8), (2000, 12), (1500, 10), (900, 9), (700, 9)])]
+    pts = [
+        (d0 + timedelta(days=i), g, c)
+        for i, (g, c) in enumerate([(100, 5), (900, 8), (2000, 12), (1500, 10), (900, 9), (700, 9)])
+    ]
     c = hype_curve(pts)
     assert c["peak_on"] == d0 + timedelta(days=2)
     assert c["peak_gain7"] == 2000 and c["now_gain7"] == 700
@@ -123,12 +130,23 @@ def test_hype_curve_finds_peak_and_halving():
 def test_hype_summary_uses_only_settled_peaks():
     d = TODAY - timedelta(days=40)
     curves = [
-        {"peak_on": d, "peak_gain7": 2000, "now_gain7": 200, "half_on": d + timedelta(days=6),
-         "commits_peak": 10, "commits_now": 8},
-        {"peak_on": d, "peak_gain7": 1000, "now_gain7": 700, "half_on": None,
-         "commits_peak": 0, "commits_now": 0},
-        {"peak_on": TODAY - timedelta(days=2), "peak_gain7": 5000, "now_gain7": 5000, "half_on": None,
-         "commits_peak": 3, "commits_now": 3},
+        {
+            "peak_on": d,
+            "peak_gain7": 2000,
+            "now_gain7": 200,
+            "half_on": d + timedelta(days=6),
+            "commits_peak": 10,
+            "commits_now": 8,
+        },
+        {"peak_on": d, "peak_gain7": 1000, "now_gain7": 700, "half_on": None, "commits_peak": 0, "commits_now": 0},
+        {
+            "peak_on": TODAY - timedelta(days=2),
+            "peak_gain7": 5000,
+            "now_gain7": 5000,
+            "half_on": None,
+            "commits_peak": 3,
+            "commits_now": 3,
+        },
     ]
     s = hype_summary(curves, TODAY)
     assert s == {"n": 2, "fade_days": 6, "holding_pct": 50, "building_pct": 100}

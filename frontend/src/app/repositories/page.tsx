@@ -6,7 +6,13 @@ export const metadata: Metadata = { title: "Repositories" };
 
 export default function RepositoriesPage() {
   return (
-    <Suspense fallback={<div className="note" style={{ marginTop: 40 }}>Loading repositories…</div>}>
+    <Suspense
+      fallback={
+        <div className="note" style={{ marginTop: 40 }}>
+          Loading repositories…
+        </div>
+      }
+    >
       <RepositoriesClient />
     </Suspense>
   );

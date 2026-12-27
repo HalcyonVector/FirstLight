@@ -15,6 +15,7 @@ async def lifespan(app: FastAPI):
     # Best-effort -- a cold database must not stop the API from booting.
     from app.core.database import AsyncSessionLocal
     from app.core.schema_upgrade import ensure_schema
+
     try:
         async with AsyncSessionLocal() as session:
             await ensure_schema(session)
@@ -23,6 +24,7 @@ async def lifespan(app: FastAPI):
     yield
     # Shutdown — close GitHub HTTP client
     from app.services.github_service import github_service
+
     await github_service.close()
 
 

@@ -56,7 +56,9 @@ export function AreaChart({
   const range = mx - mn || 1;
   const X = (i: number) => pad + (i / (values.length - 1)) * (w - pad * 2);
   const Y = (v: number) => h - pad - ((v - mn) / range) * (h - pad * 2 - 14);
-  const line = values.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+  const line = values
+    .map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`)
+    .join(" ");
   const area = `${line} L${X(values.length - 1).toFixed(1)} ${h} L${X(0).toFixed(1)} ${h} Z`;
   const shown = hover ?? values.length - 1;
   // Snap the read-out to a marker within 1 point of the pointer so they're easy to hit.
@@ -75,7 +77,11 @@ export function AreaChart({
         {markers.map((m, i) => (
           <g key={i} className={`cmark ${m.kind}`}>
             <line x1={X(m.index)} x2={X(m.index)} y1={14} y2={h} />
-            <circle cx={X(m.index)} cy={10} r={m.kind === "milestone" ? 3.5 : m.kind === "spike" ? 4.5 : 4} />
+            <circle
+              cx={X(m.index)}
+              cy={10}
+              r={m.kind === "milestone" ? 3.5 : m.kind === "spike" ? 4.5 : 4}
+            />
             <title>{m.label}</title>
           </g>
         ))}
@@ -92,12 +98,28 @@ export function AreaChart({
           stroke="var(--ember)"
           strokeWidth="2"
           strokeLinejoin="round"
-          style={{ strokeDasharray: 3000, strokeDashoffset: 3000, animation: "draw 1.8s var(--ease) forwards" }}
+          style={{
+            strokeDasharray: 3000,
+            strokeDashoffset: 3000,
+            animation: "draw 1.8s var(--ease) forwards",
+          }}
         />
         {hover !== null && (
-          <line x1={X(hover)} x2={X(hover)} y1={0} y2={h} stroke="var(--rule2)" strokeDasharray="3 3" />
+          <line
+            x1={X(hover)}
+            x2={X(hover)}
+            y1={0}
+            y2={h}
+            stroke="var(--rule2)"
+            strokeDasharray="3 3"
+          />
         )}
-        <circle cx={X(shown).toFixed(1)} cy={Y(values[shown]).toFixed(1)} r="4" fill="var(--ember)" />
+        <circle
+          cx={X(shown).toFixed(1)}
+          cy={Y(values[shown]).toFixed(1)}
+          r="4"
+          fill="var(--ember)"
+        />
       </svg>
     </div>
   );
@@ -135,8 +157,22 @@ export function BarChart({ values, labels, format = fmtDefault }: ChartProps) {
               fill={i === hover ? "var(--fg)" : "var(--ember)"}
               opacity={i === hover ? 1 : (0.35 + (v / mx) * 0.6).toFixed(2)}
             >
-              <animate attributeName="height" from="0" to={bh.toFixed(1)} dur="0.7s" begin={`${(i * 0.02).toFixed(2)}s`} fill="freeze" />
-              <animate attributeName="y" from={h} to={(h - bh).toFixed(1)} dur="0.7s" begin={`${(i * 0.02).toFixed(2)}s`} fill="freeze" />
+              <animate
+                attributeName="height"
+                from="0"
+                to={bh.toFixed(1)}
+                dur="0.7s"
+                begin={`${(i * 0.02).toFixed(2)}s`}
+                fill="freeze"
+              />
+              <animate
+                attributeName="y"
+                from={h}
+                to={(h - bh).toFixed(1)}
+                dur="0.7s"
+                begin={`${(i * 0.02).toFixed(2)}s`}
+                fill="freeze"
+              />
             </rect>
           );
         })}

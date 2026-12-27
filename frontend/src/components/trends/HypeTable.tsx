@@ -6,7 +6,12 @@ import { getHype } from "@/lib/api";
 
 /** How fast each category's hyped repos fade, from every repo that had a 700+ star week. */
 export function HypeTable() {
-  const { data } = useQuery({ queryKey: ["hype"], queryFn: getHype, staleTime: 30 * 60_000, retry: false });
+  const { data } = useQuery({
+    queryKey: ["hype"],
+    queryFn: getHype,
+    staleTime: 30 * 60_000,
+    retry: false,
+  });
   const o = data?.overall;
   if (!o || !data?.categories.length) return null;
 
@@ -56,9 +61,10 @@ export function HypeTable() {
         ))}
       </div>
       <p className="sigwhy">
-        Halves in: median days from a repo&apos;s best week until its weekly stars fell below half of it.
-        Still holding: share at half their best week or better today. Still building: share whose weekly
-        commits stayed at half their peak-week level or more (where commit data exists). Updated daily.
+        Halves in: median days from a repo&apos;s best week until its weekly stars fell below half
+        of it. Still holding: share at half their best week or better today. Still building: share
+        whose weekly commits stayed at half their peak-week level or more (where commit data
+        exists). Updated daily.
       </p>
     </>
   );

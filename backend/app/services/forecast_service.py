@@ -7,17 +7,17 @@ tested; the workers in app/workers/explainers.py feed it rows.
 import math
 import re
 from collections import Counter
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from statistics import median
 
 import numpy as np
 
 # ---------------------------------------------------------------- spikes
 
-SPIKE_MIN_GAIN = 150      # stars in one day
-SPIKE_RATIO = 3.0         # x the repo's typical day
+SPIKE_MIN_GAIN = 150  # stars in one day
+SPIKE_RATIO = 3.0  # x the repo's typical day
 SPIKE_LOOKBACK_DAYS = 14  # days searched for spikes (and baseline length)
-SPIKE_MIN_HISTORY = 5     # earlier days needed before a day can count as a spike
+SPIKE_MIN_HISTORY = 5  # earlier days needed before a day can count as a spike
 
 
 def find_spikes(days: list[tuple[date, int]], today: date) -> list[dict]:
@@ -31,7 +31,7 @@ def find_spikes(days: list[tuple[date, int]], today: date) -> list[dict]:
     for i, (d, gain) in enumerate(days):
         if (today - d).days >= SPIKE_LOOKBACK_DAYS or i < SPIKE_MIN_HISTORY:
             continue
-        before = [g for dd, g in days[max(0, i - SPIKE_LOOKBACK_DAYS):i] if (d - dd).days <= SPIKE_LOOKBACK_DAYS]
+        before = [g for dd, g in days[max(0, i - SPIKE_LOOKBACK_DAYS) : i] if (d - dd).days <= SPIKE_LOOKBACK_DAYS]
         if len(before) < SPIKE_MIN_HISTORY:
             continue
         baseline = max(median(before), 5)
@@ -50,10 +50,31 @@ BLUESKY_MIN_LIKES = 50
 
 # Sites where a bare domain says nothing about which project a link is for.
 SHARED_HOSTS = {
-    "arxiv.org", "youtube.com", "youtu.be", "medium.com", "x.com", "twitter.com", "huggingface.co",
-    "discord.gg", "discord.com", "npmjs.com", "pypi.org", "crates.io", "reddit.com", "substack.com",
-    "notion.so", "notion.site", "vercel.app", "netlify.app", "readthedocs.io", "gitbook.io",
-    "linkedin.com", "producthunt.com", "google.com", "docs.google.com", "colab.research.google.com",
+    "arxiv.org",
+    "youtube.com",
+    "youtu.be",
+    "medium.com",
+    "x.com",
+    "twitter.com",
+    "huggingface.co",
+    "discord.gg",
+    "discord.com",
+    "npmjs.com",
+    "pypi.org",
+    "crates.io",
+    "reddit.com",
+    "substack.com",
+    "notion.so",
+    "notion.site",
+    "vercel.app",
+    "netlify.app",
+    "readthedocs.io",
+    "gitbook.io",
+    "linkedin.com",
+    "producthunt.com",
+    "google.com",
+    "docs.google.com",
+    "colab.research.google.com",
 }
 
 
@@ -134,7 +155,7 @@ def within(at: str | None, start: datetime, end: datetime) -> bool:
     except ValueError:
         return False
     if t.tzinfo is None:
-        t = t.replace(tzinfo=timezone.utc)
+        t = t.replace(tzinfo=UTC)
     return start <= t <= end
 
 
@@ -146,8 +167,7 @@ def lifetime_points(weeks: list[dict], latest_stars: int) -> list[dict]:
     """
     total, points = int(latest_stars or 0), []
     for w in weeks:
-        points.append({"week": datetime.fromtimestamp(w["week"], tz=timezone.utc).date().isoformat(),
-                       "stars": max(total, 0)})
+        points.append({"week": datetime.fromtimestamp(w["week"], tz=UTC).date().isoformat(), "stars": max(total, 0)})
         total -= w["total"]
     return points[::-1]
 
@@ -186,8 +206,12 @@ def fit_logistic(x: list[list[float]], y: list[int], l2: float = 10.0, steps: in
         err = p - ya
         w -= lr * (z.T @ err / n + l2 * w / n)
         b -= lr * err.mean()
-    return {"w": w.round(5).tolist(), "b": round(float(b), 5),
-            "mean": mean.round(5).tolist(), "std": std.round(5).tolist()}
+    return {
+        "w": w.round(5).tolist(),
+        "b": round(float(b), 5),
+        "mean": mean.round(5).tolist(),
+        "std": std.round(5).tolist(),
+    }
 
 
 def predict(model: dict, feats: list[float]) -> float:
@@ -211,13 +235,15 @@ def calibration_bins(probs: list[float], labels: list[int]) -> list[dict]:
     for lo, hi in zip(CAL_EDGES, CAL_EDGES[1:]):
         pairs = [(p, y) for p, y in zip(probs, labels) if lo <= p < hi]
         if pairs:
-            out.append({
-                "lo": round(lo, 1),
-                "hi": round(min(hi, 1.0), 1),
-                "n": len(pairs),
-                "predicted": round(100 * sum(p for p, _ in pairs) / len(pairs)),
-                "actual": round(100 * sum(y for _, y in pairs) / len(pairs)),
-            })
+            out.append(
+                {
+                    "lo": round(lo, 1),
+                    "hi": round(min(hi, 1.0), 1),
+                    "n": len(pairs),
+                    "predicted": round(100 * sum(p for p, _ in pairs) / len(pairs)),
+                    "actual": round(100 * sum(y for _, y in pairs) / len(pairs)),
+                }
+            )
     return out
 
 
@@ -237,8 +263,10 @@ def train_and_backtest(samples: list[dict], min_samples: int = 40, min_pos: int 
         return None
 
     def xy(rows):
-        return ([call_features(r["accel"], r["gain7"], r["stars"], r["age"]) for r in rows],
-                [int(r["hit"]) for r in rows])
+        return (
+            [call_features(r["accel"], r["gain7"], r["stars"], r["age"]) for r in rows],
+            [int(r["hit"]) for r in rows],
+        )
 
     cut = int(len(samples) * 0.7)
     train, test = samples[:cut], samples[cut:]
@@ -306,7 +334,7 @@ def hype_curve(points: list[tuple[date, int, int]]) -> dict | None:
     peak_on, peak, commits_peak = points[peak_i]
     if peak < HYPE_MIN_PEAK:
         return None
-    half_on = next((d for d, g, _ in points[peak_i + 1:] if g < peak / 2), None)
+    half_on = next((d for d, g, _ in points[peak_i + 1 :] if g < peak / 2), None)
     last_on, now, commits_now = points[-1]
     return {
         "peak_on": peak_on,
@@ -341,6 +369,7 @@ def hype_summary(curves: list[dict], today: date, min_age_days: int = 14) -> dic
 
 
 # ---------------------------------------------------------------- stars radar
+
 
 def star_profile(starred: list[dict]) -> dict:
     """Topic and language weights from a user's starred repos."""

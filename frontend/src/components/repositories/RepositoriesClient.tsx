@@ -33,7 +33,7 @@ export function RepositoriesClient() {
       });
       router.replace(`/repositories${sp.toString() ? `?${sp}` : ""}`, { scroll: false });
     },
-    [params, router]
+    [params, router],
   );
 
   const { data, isFetching } = useQuery({
@@ -133,7 +133,12 @@ export function RepositoriesClient() {
               <div className="rt">
                 {(sparks[String(r.id)]?.length ?? 0) > 1 && (
                   <div style={{ marginBottom: 4 }}>
-                    <Sparkline values={sparks[String(r.id)]} width={72} height={20} color="var(--gain)" />
+                    <Sparkline
+                      values={sparks[String(r.id)]}
+                      width={72}
+                      height={20}
+                      color="var(--gain)"
+                    />
                   </div>
                 )}
                 <div className="gv">{formatDelta(r.stars_gained_week)}</div>
@@ -147,7 +152,11 @@ export function RepositoriesClient() {
       )}
 
       <div className="pager">
-        <button className="pagerbtn" disabled={page <= 1} onClick={() => setParam({ page: page - 1 })}>
+        <button
+          className="pagerbtn"
+          disabled={page <= 1}
+          onClick={() => setParam({ page: page - 1 })}
+        >
           ← Prev
         </button>
         <span className="pagerinfo">

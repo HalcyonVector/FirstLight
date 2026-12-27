@@ -11,7 +11,10 @@ export function LogoMark({ size = 22 }: { size?: number }) {
         strokeLinejoin="round"
         opacity=".5"
       />
-      <path d="M19 1.5 L20.4 5.1 L24 6.5 L20.4 7.9 L19 11.5 L17.6 7.9 L14 6.5 L17.6 5.1 Z" fill="var(--ember)" />
+      <path
+        d="M19 1.5 L20.4 5.1 L24 6.5 L20.4 7.9 L19 11.5 L17.6 7.9 L14 6.5 L17.6 5.1 Z"
+        fill="var(--ember)"
+      />
     </svg>
   );
 }

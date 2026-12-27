@@ -1,8 +1,8 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -149,13 +149,14 @@ async def get_repository(repo_id: int, db: AsyncSession = Depends(get_db)):
     ).fetchone()
     breakdown = None
     if wk:
-        age_days = (
-            (datetime.now(timezone.utc) - repo.github_created_at).days
-            if repo.github_created_at else 365
-        )
+        age_days = (datetime.now(UTC) - repo.github_created_at).days if repo.github_created_at else 365
         b = momentum_breakdown(
-            wk.stars_gained or 0, wk.forks_gained or 0, wk.new_contributors or 0,
-            wk.commit_activity or 0, wk.issues_opened or 0, age_days,
+            wk.stars_gained or 0,
+            wk.forks_gained or 0,
+            wk.new_contributors or 0,
+            wk.commit_activity or 0,
+            wk.issues_opened or 0,
+            age_days,
         )
         breakdown = {
             "parts": {k: round(v, 1) for k, v in b["parts"].items()},
@@ -222,13 +223,13 @@ async def get_star_history(repo_id: int, db: AsyncSession = Depends(get_db)):
     ).first()
     if not repo:
         raise HTTPException(status_code=404, detail="Repository not found")
-    used = await cache_incr(f"starhist:count:{datetime.now(timezone.utc).date().isoformat()}", 86400)
+    used = await cache_incr(f"starhist:count:{datetime.now(UTC).date().isoformat()}", 86400)
     if used is None or used > settings.STAR_HISTORY_DAILY_LIMIT:
         raise HTTPException(status_code=503, detail="Full history is paused for today.")
     try:
         weeks, complete = await github_service.get_star_history(repo.owner, repo.name)
-    except Exception:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail="GitHub didn't return the history.")
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail="GitHub didn't return the history.") from exc
     data = {"weeks": lifetime_points(weeks, repo.latest_stars), "complete": complete}
     await cache_set(key, data, 86400)
     return data
@@ -358,19 +359,24 @@ async def _enrichment(db: AsyncSession, repo_id: int) -> dict:
         await db.rollback()
         return {}
 
-    out: dict = {"lifecycle": row.lifecycle if row else None,
-                 "releases": [dict(r._mapping) for r in releases]}
+    out: dict = {"lifecycle": row.lifecycle if row else None, "releases": [dict(r._mapping) for r in releases]}
     if row and row.checked_on:
         out["star_check"] = {
-            "checked_on": row.checked_on, "stars_week": row.stars_week, "forks_week": row.forks_week,
-            "typical_ratio": float(row.typical_ratio), "verdict": row.verdict,
+            "checked_on": row.checked_on,
+            "stars_week": row.stars_week,
+            "forks_week": row.forks_week,
+            "typical_ratio": float(row.typical_ratio),
+            "verdict": row.verdict,
         }
     if row and row.called_on:
-        age = (datetime.now(timezone.utc).date() - row.called_on).days
+        age = (datetime.now(UTC).date() - row.called_on).days
         status = "hit" if row.hit_on else ("miss" if age > settings.CALL_WINDOW_DAYS else "open")
         out["breakout_call"] = {
-            "called_on": row.called_on, "stars_at_call": row.stars_at_call,
-            "status": status, "hit_on": row.hit_on, "best_rank": row.best_rank,
+            "called_on": row.called_on,
+            "stars_at_call": row.stars_at_call,
+            "status": status,
+            "hit_on": row.hit_on,
+            "best_rank": row.best_rank,
         }
     out.update(await _explained(db, repo_id, out.get("breakout_call")))
     return out
@@ -402,15 +408,18 @@ async def _explained(db: AsyncSession, repo_id: int, call: dict | None) -> dict:
             )
         ).fetchone()
         prob = (
-            await db.execute(text("SELECT prob FROM breakout_calls WHERE repository_id = :rid"), {"rid": repo_id})
-        ).scalar() if call else None
+            (
+                await db.execute(text("SELECT prob FROM breakout_calls WHERE repository_id = :rid"), {"rid": repo_id})
+            ).scalar()
+            if call
+            else None
+        )
     except Exception:  # noqa: BLE001 -- tables not created yet
         await db.rollback()
         return {}
     out: dict = {
         "spikes": [
-            {"date": s.spike_date, "gain": s.gain, "baseline": s.baseline, "causes": s.causes or []}
-            for s in spikes
+            {"date": s.spike_date, "gain": s.gain, "baseline": s.baseline, "causes": s.causes or []} for s in spikes
         ],
     }
     if hype:

@@ -38,8 +38,10 @@ def run(check):
 
 async def add_repo(s, rid: int, gains: list[int]):
     await s.execute(
-        text("INSERT INTO repositories (id, github_id, owner, name, full_name, latest_stars, github_created_at) "
-             "VALUES (:i, :i, 'o', :n, :f, 1000, '2026-09-01')"),
+        text(
+            "INSERT INTO repositories (id, github_id, owner, name, full_name, latest_stars, github_created_at) "
+            "VALUES (:i, :i, 'o', :n, :f, 1000, '2026-09-01')"
+        ),
         {"i": rid, "n": f"r{rid}", "f": f"o/r{rid}"},
     )
     total = 1000
@@ -70,9 +72,19 @@ def test_backtest_uses_the_same_baseline():
     async def check(s):
         await add_repo(s, 1, [0] + [30] * 49)  # steady: never a breakout
         await add_repo(s, 2, [0] + [10] * 13 + [50] * 36)  # really speeds up fivefold
-        rows = (await s.execute(text(BACKTEST_SQL), {
-            "hit_rank": 0, "max_stars": 5000, "min_gain": 150, "min_accel": 2.5, "max_age": 365, "window": 30,
-        })).fetchall()
+        rows = (
+            await s.execute(
+                text(BACKTEST_SQL),
+                {
+                    "hit_rank": 0,
+                    "max_stars": 5000,
+                    "min_gain": 150,
+                    "min_accel": 2.5,
+                    "max_age": 365,
+                    "window": 30,
+                },
+            )
+        ).fetchall()
         assert [r.rid for r in rows] == [2]
         assert float(rows[0].accel) >= 2.5
 
@@ -89,8 +101,10 @@ def test_cleanup_removes_only_the_listed_calls():
         ]:
             await add_repo(s, rid, [])
             await s.execute(
-                text("INSERT INTO breakout_calls (repository_id, called_on, stars_at_call, gain7_at_call, accel) "
-                     "VALUES (:r, :d, 1000, 200, :a)"),
+                text(
+                    "INSERT INTO breakout_calls (repository_id, called_on, stars_at_call, gain7_at_call, accel) "
+                    "VALUES (:r, :d, 1000, 200, :a)"
+                ),
                 {"r": rid, "d": day, "a": accel},
             )
         await s.commit()

@@ -10,7 +10,7 @@ Schedule (via celery beat):
 
 import asyncio
 import logging
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 
 from celery import Celery
 from sqlalchemy import func, select, text
@@ -33,7 +33,6 @@ from app.services.github_service import (
 )
 from app.services.trend_service import (
     aggregate_category_snapshots,
-    classify_repo_categories,
     compute_daily_gains,
     compute_weekly_metrics,
 )
@@ -107,7 +106,7 @@ def ingest_trending_repos(self):
         run_async(_ingest_trending_repos())
     except Exception as exc:
         logger.error("Ingestion failed: %s", exc)
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
 
 
 async def _ingest_trending_repos() -> None:
@@ -173,7 +172,7 @@ async def _ingest_trending_repos() -> None:
             for rd in all_repos
         ]
         for i in range(0, len(repo_rows), BATCH):
-            chunk = repo_rows[i:i + BATCH]
+            chunk = repo_rows[i : i + BATCH]
 
             # A repo can be renamed/transferred on GitHub, or a new repo can reuse
             # an owner/name combo that used to belong to a different github_id.
@@ -228,17 +227,19 @@ async def _ingest_trending_repos() -> None:
             rid = gid_to_id.get(rd["github_id"])
             if rid is None:
                 continue
-            metric_rows.append({
-                "repository_id": rid,
-                "date": today,
-                "stars_total": rd["latest_stars"],
-                "forks_total": rd["latest_forks"],
-                "watchers": rd["latest_watchers"],
-                "open_issues": rd.get("open_issues", 0),
-                "releases_count": 0,
-            })
+            metric_rows.append(
+                {
+                    "repository_id": rid,
+                    "date": today,
+                    "stars_total": rd["latest_stars"],
+                    "forks_total": rd["latest_forks"],
+                    "watchers": rd["latest_watchers"],
+                    "open_issues": rd.get("open_issues", 0),
+                    "releases_count": 0,
+                }
+            )
         for i in range(0, len(metric_rows), BATCH):
-            stmt = pg_insert(DailyMetric).values(metric_rows[i:i + BATCH])
+            stmt = pg_insert(DailyMetric).values(metric_rows[i : i + BATCH])
             stmt = stmt.on_conflict_do_update(
                 index_elements=["repository_id", "date"],
                 set_={
@@ -265,19 +266,19 @@ async def _ingest_trending_repos() -> None:
                     + (0.1 if language and language in keywords else 0.0)
                 )
                 if score > 0:
-                    cat_rows.append({
-                        "repository_id": rid,
-                        "category_id": cid,
-                        "confidence": min(score, 1.0),
-                        "tagged_by": "auto",
-                    })
+                    cat_rows.append(
+                        {
+                            "repository_id": rid,
+                            "category_id": cid,
+                            "confidence": min(score, 1.0),
+                            "tagged_by": "auto",
+                        }
+                    )
         for i in range(0, len(cat_rows), BATCH):
-            stmt = pg_insert(RepositoryCategory).values(cat_rows[i:i + BATCH])
+            stmt = pg_insert(RepositoryCategory).values(cat_rows[i : i + BATCH])
             stmt = stmt.on_conflict_do_update(
                 index_elements=["repository_id", "category_id"],
-                set_={"confidence": func.greatest(
-                    RepositoryCategory.confidence, stmt.excluded.confidence
-                )},
+                set_={"confidence": func.greatest(RepositoryCategory.confidence, stmt.excluded.confidence)},
             )
             await session.execute(stmt)
         await session.commit()
@@ -315,7 +316,7 @@ async def _fetch_signals(session, all_repos, gid_to_id, today) -> None:
                 "commit_count_week = :commits "
                 "WHERE repository_id = :rid AND date = :d"
             ),
-            results[i:i + 500],
+            results[i : i + 500],
         )
     await session.commit()
     logger.info("Fetched contributor/commit signals for %d repos", len(results))
@@ -328,7 +329,7 @@ def compute_trend_scores(self):
     try:
         run_async(_compute_trend_scores())
     except Exception as exc:
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
 
 
 async def _compute_trend_scores() -> None:
@@ -363,10 +364,7 @@ async def _dispatch_push_alerts(session) -> None:
 
     subs = (
         await session.execute(
-            text(
-                "SELECT id, endpoint, p256dh, auth, repo_ids, threshold, alerted_repo_ids "
-                "FROM push_subscriptions"
-            )
+            text("SELECT id, endpoint, p256dh, auth, repo_ids, threshold, alerted_repo_ids FROM push_subscriptions")
         )
     ).fetchall()
     if not subs:
@@ -382,8 +380,7 @@ async def _dispatch_push_alerts(session) -> None:
     repo_rows = (
         await session.execute(
             text(
-                "SELECT id, full_name, name, momentum_score, stars_gained_week "
-                "FROM repositories WHERE id = ANY(:ids)"
+                "SELECT id, full_name, name, momentum_score, stars_gained_week FROM repositories WHERE id = ANY(:ids)"
             ),
             {"ids": list(all_ids)},
         )
@@ -409,8 +406,7 @@ async def _dispatch_push_alerts(session) -> None:
                 payload = {
                     "title": f"{repo['name']} crossed {threshold}",
                     "body": (
-                        f"{repo['full_name']} · momentum {round(momentum)} · "
-                        f"+{repo['stars_gained_week']:,} stars/wk"
+                        f"{repo['full_name']} · momentum {round(momentum)} · +{repo['stars_gained_week']:,} stars/wk"
                     ),
                     "url": f"/repos/{rid}",
                 }
@@ -449,7 +445,7 @@ def aggregate_snapshots_task(self):
     try:
         run_async(_aggregate_snapshots())
     except Exception as exc:
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
 
 
 async def _aggregate_snapshots() -> None:
@@ -473,13 +469,14 @@ def generate_ai_insights(self):
     try:
         run_async(_generate_ai_insights())
     except Exception as exc:
-        raise self.retry(exc=exc)
+        raise self.retry(exc=exc) from exc
 
 
 async def _generate_ai_insights() -> int:
     """Write insights for the top repos that need one; returns how many were attempted."""
-    from datetime import datetime, timezone
-    now = datetime.now(timezone.utc)
+    from datetime import datetime
+
+    now = datetime.now(UTC)
 
     async with AsyncSessionLocal() as session:
         # Get top repos by momentum without a fresh insight. One row per repo:
@@ -540,9 +537,7 @@ async def _generate_ai_insights() -> int:
         reset_daily_limits()
         for i, row in enumerate(rows):
             if daily_limit_hit():
-                logger.info(
-                    "AI daily limit reached on every model; %d write-ups wait for a later run", len(rows) - i
-                )
+                logger.info("AI daily limit reached on every model; %d write-ups wait for a later run", len(rows) - i)
                 break
             repo_dict = dict(row._mapping)
             insight = await generate_repo_insight(repo_dict)
@@ -568,8 +563,7 @@ async def _generate_ai_insights() -> int:
                 model_used=insight.get("model_used"),
                 tokens_used=insight.get("tokens_used"),
                 generated_at=now,
-                expires_at=datetime.fromisoformat(insight["expires_at"])
-                if insight.get("expires_at") else None,
+                expires_at=datetime.fromisoformat(insight["expires_at"]) if insight.get("expires_at") else None,
             )
             session.add(report)
             await session.flush()

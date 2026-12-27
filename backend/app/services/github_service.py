@@ -33,26 +33,71 @@ def _parse_dt(value: str | None) -> datetime | None:
 
 # Categories / topics to actively monitor
 MONITORED_TOPICS = [
-    "ai-agent", "agents", "mcp", "model-context-protocol",
-    "llm", "large-language-models", "langchain", "llamaindex",
-    "vector-database", "embeddings", "rag", "fine-tuning",
-    "code-generation", "code-completion", "ai-coding", "copilot",
-    "mlops", "inference", "model-serving", "llm-inference",
-    "developer-tools", "cli", "devtools", "productivity",
-    "opentelemetry", "observability", "monitoring",
-    "kubernetes", "terraform", "docker", "infrastructure",
-    "database", "sql", "vector-search",
-    "security", "cybersecurity", "authentication",
-    "react", "nextjs", "svelte", "frontend",
-    "fastapi", "backend", "api",
-    "data-engineering", "etl", "data-pipeline",
-    "fintech", "payments",
+    "ai-agent",
+    "agents",
+    "mcp",
+    "model-context-protocol",
+    "llm",
+    "large-language-models",
+    "langchain",
+    "llamaindex",
+    "vector-database",
+    "embeddings",
+    "rag",
+    "fine-tuning",
+    "code-generation",
+    "code-completion",
+    "ai-coding",
+    "copilot",
+    "mlops",
+    "inference",
+    "model-serving",
+    "llm-inference",
+    "developer-tools",
+    "cli",
+    "devtools",
+    "productivity",
+    "opentelemetry",
+    "observability",
+    "monitoring",
+    "kubernetes",
+    "terraform",
+    "docker",
+    "infrastructure",
+    "database",
+    "sql",
+    "vector-search",
+    "security",
+    "cybersecurity",
+    "authentication",
+    "react",
+    "nextjs",
+    "svelte",
+    "frontend",
+    "fastapi",
+    "backend",
+    "api",
+    "data-engineering",
+    "etl",
+    "data-pipeline",
+    "fintech",
+    "payments",
 ]
 
 # Languages to track for trending
 MONITORED_LANGUAGES = [
-    "Python", "TypeScript", "JavaScript", "Rust", "Go",
-    "Java", "C++", "C#", "Ruby", "Swift", "Kotlin", "Zig",
+    "Python",
+    "TypeScript",
+    "JavaScript",
+    "Rust",
+    "Go",
+    "Java",
+    "C++",
+    "C#",
+    "Ruby",
+    "Swift",
+    "Kotlin",
+    "Zig",
 ]
 
 
@@ -88,9 +133,7 @@ class GitHubService:
         remaining = int(response.headers.get("X-RateLimit-Remaining", 1))
         if remaining < 10:
             logger.warning("GitHub rate limit low: %d remaining", remaining)
-        if response.status_code == 429 or (
-            response.status_code == 403 and "rate limit" in response.text.lower()
-        ):
+        if response.status_code == 429 or (response.status_code == 403 and "rate limit" in response.text.lower()):
             raise GitHubRateLimitError("GitHub rate limit exceeded")
 
     @retry(
@@ -140,6 +183,7 @@ class GitHubService:
             if 'rel="last"' in link:
                 # Extract page number from last link
                 import re
+
                 match = re.search(r'page=(\d+)>; rel="last"', link)
                 if match:
                     return int(match.group(1))
@@ -169,6 +213,7 @@ class GitHubService:
     async def fetch_trending_by_topic(self, topic: str, days_pushed: int = 1) -> list[dict]:
         """Fetch repos that match a topic and were pushed recently."""
         from datetime import date, timedelta
+
         await asyncio.sleep(self._SEARCH_SPACING_SEC)
         since = (date.today() - timedelta(days=days_pushed)).isoformat()
         query = f"topic:{topic} pushed:>={since}"
@@ -182,6 +227,7 @@ class GitHubService:
     async def fetch_trending_by_language(self, language: str, days_pushed: int = 7) -> list[dict]:
         """Fetch top repos for a language updated recently."""
         from datetime import date, timedelta
+
         await asyncio.sleep(self._SEARCH_SPACING_SEC)
         since = (date.today() - timedelta(days=days_pushed)).isoformat()
         query = f"language:{language} pushed:>={since} stars:>100"
@@ -204,14 +250,16 @@ class GitHubService:
             if rel.get("draft") or not rel.get("published_at") or not rel.get("tag_name"):
                 continue
             body = " ".join((rel.get("body") or "").split())
-            out.append({
-                "tag": rel["tag_name"][:200],
-                "name": (rel.get("name") or rel["tag_name"])[:300],
-                "published_at": _parse_dt(rel["published_at"]),
-                "url": rel.get("html_url"),
-                "prerelease": bool(rel.get("prerelease")),
-                "snippet": body[:280] or None,
-            })
+            out.append(
+                {
+                    "tag": rel["tag_name"][:200],
+                    "name": (rel.get("name") or rel["tag_name"])[:300],
+                    "published_at": _parse_dt(rel["published_at"]),
+                    "url": rel.get("html_url"),
+                    "prerelease": bool(rel.get("prerelease")),
+                    "snippet": body[:280] or None,
+                }
+            )
         return out
 
     async def get_starred(self, login: str, max_pages: int = 3) -> list[dict] | None:
@@ -228,11 +276,13 @@ class GitHubService:
                     return None
                 raise
             for r in data if isinstance(data, list) else []:
-                out.append({
-                    "full_name": r.get("full_name"),
-                    "language": r.get("language"),
-                    "topics": r.get("topics") or [],
-                })
+                out.append(
+                    {
+                        "full_name": r.get("full_name"),
+                        "language": r.get("language"),
+                        "topics": r.get("topics") or [],
+                    }
+                )
             if not isinstance(data, list) or len(data) < 100:
                 break
         return out

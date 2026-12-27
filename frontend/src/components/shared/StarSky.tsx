@@ -8,8 +8,20 @@ import { useStarChecks } from "@/components/shared/Signals";
 
 const WIDE: SkyFrame = { w: 760, h: 520, pad: { l: 14, r: 44, t: 18, b: 40 }, names: 7, font: 13 };
 /** Full page width, for the Breakouts page. */
-const PANORAMA: SkyFrame = { w: 1180, h: 500, pad: { l: 14, r: 50, t: 18, b: 40 }, names: 10, font: 13 };
-const NARROW: SkyFrame = { w: 360, h: 420, pad: { l: 12, r: 36, t: 44, b: 40 }, names: 3, font: 12 };
+const PANORAMA: SkyFrame = {
+  w: 1180,
+  h: 500,
+  pad: { l: 14, r: 50, t: 18, b: 40 },
+  names: 10,
+  font: 13,
+};
+const NARROW: SkyFrame = {
+  w: 360,
+  h: 420,
+  pad: { l: 12, r: 36, t: 44, b: 40 },
+  names: 3,
+  font: 12,
+};
 
 /** Where the horizon falls, as a share of the wide map's height. Lets the page line text up with it. */
 export function horizonShare(points: SkyPoint[], calls: SkyCall[]): number {
@@ -22,16 +34,41 @@ export function horizonShare(points: SkyPoint[], calls: SkyCall[]): number {
  * total stars and stars gained this week. The horizon is the gain needed to make
  * the list, and the repos we have called sit below it until they rise.
  */
-export function StarSky({ points, calls, panorama }: { points: SkyPoint[]; calls: SkyCall[]; panorama?: boolean }) {
+export function StarSky({
+  points,
+  calls,
+  panorama,
+}: {
+  points: SkyPoint[];
+  calls: SkyCall[];
+  panorama?: boolean;
+}) {
   const checks = useStarChecks(useMemo(() => points.slice(0, 100).map((p) => p.id), [points]));
   const flagged = useMemo(
-    () => new Set(Object.entries(checks).filter(([, c]) => c.verdict === "suspicious").map(([id]) => Number(id))),
-    [checks]
+    () =>
+      new Set(
+        Object.entries(checks)
+          .filter(([, c]) => c.verdict === "suspicious")
+          .map(([id]) => Number(id)),
+      ),
+    [checks],
   );
   return (
     <div className="sky">
-      <SkyMap className="skywide" frame={panorama ? PANORAMA : WIDE} points={points} calls={calls} flagged={flagged} />
-      <SkyMap className="skynarrow" frame={NARROW} points={points} calls={calls} flagged={flagged} />
+      <SkyMap
+        className="skywide"
+        frame={panorama ? PANORAMA : WIDE}
+        points={points}
+        calls={calls}
+        flagged={flagged}
+      />
+      <SkyMap
+        className="skynarrow"
+        frame={NARROW}
+        points={points}
+        calls={calls}
+        flagged={flagged}
+      />
       <div className="skykey">
         <span>
           <i className="kdot" /> In the weekly top {points.length || 100}
@@ -71,7 +108,10 @@ function SkyMap({
 }) {
   const l = useMemo(() => layoutSky(points, calls, frame), [points, calls, frame]);
   const [on, setOn] = useState<number | null>(null);
-  if (!l) return <div className={`skymap ${className}`} style={{ aspectRatio: `${frame.w} / ${frame.h}` }} />;
+  if (!l)
+    return (
+      <div className={`skymap ${className}`} style={{ aspectRatio: `${frame.w} / ${frame.h}` }} />
+    );
 
   const call = l.calls.find((c) => c.id === on);
   const active = call ?? l.dots.find((d) => d.id === on);
@@ -86,7 +126,11 @@ function SkyMap({
 
   return (
     <div className={`skymap ${className}`} style={{ aspectRatio: `${frame.w} / ${frame.h}` }}>
-      <i className="horizon" style={{ top: `${(l.horizonY / frame.h) * 100}%` }} aria-hidden="true" />
+      <i
+        className="horizon"
+        style={{ top: `${(l.horizonY / frame.h) * 100}%` }}
+        aria-hidden="true"
+      />
       <svg
         viewBox={`0 0 ${frame.w} ${frame.h}`}
         role="group"
@@ -162,7 +206,14 @@ function SkyMap({
 
         <g className="skynames" aria-hidden="true">
           {l.labels.map((x) => (
-            <text key={x.id} className={x.call ? "call" : undefined} x={x.tx} y={x.ty + 4} textAnchor={x.anchor} fontSize={frame.font}>
+            <text
+              key={x.id}
+              className={x.call ? "call" : undefined}
+              x={x.tx}
+              y={x.ty + 4}
+              textAnchor={x.anchor}
+              fontSize={frame.font}
+            >
               {x.text}
             </text>
           ))}
@@ -172,8 +223,8 @@ function SkyMap({
       <p className="skyread" aria-hidden="true">
         {active ? (
           <>
-            <b>{shortName(active.full_name)}</b>
-            +{formatStat(active.gain)} this week, {formatStat(active.stars)} in total
+            <b>{shortName(active.full_name)}</b>+{formatStat(active.gain)} this week,{" "}
+            {formatStat(active.stars)} in total
             {call && <> (was +{formatStat(call.gainAtCall)} when called)</>}
             {flagged.has(active.id) && <>, few new forks</>}
           </>

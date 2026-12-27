@@ -45,7 +45,7 @@ def test_star_activity_flags_stars_that_arrive_without_forks():
 
     typical = 0.11  # median forks per star among fast growers
     assert activity_verdict(6000, 700, typical) == "organic"
-    assert activity_verdict(5800, 268, typical) == "mixed"       # 0.046, under half the norm
+    assert activity_verdict(5800, 268, typical) == "mixed"  # 0.046, under half the norm
     assert activity_verdict(11813, 298, typical) == "suspicious"  # 0.025, a quarter of the norm
     assert activity_verdict(0, 0, typical) == "organic"
 

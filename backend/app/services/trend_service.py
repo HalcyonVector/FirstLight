@@ -6,12 +6,11 @@ import logging
 import math
 from datetime import date, timedelta
 
-from sqlalchemy import func, select, text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.repository import (
-    DailyMetric, Repository, RepositoryCategory,
-    TechnologyCategory, TrendSnapshot, WeeklyMetric,
+    TechnologyCategory,
 )
 
 logger = logging.getLogger(__name__)
@@ -86,8 +85,12 @@ def compute_momentum_score(
     Recency bonus for repos < 30 days old.
     """
     b = momentum_breakdown(
-        stars_gained_week, forks_gained, new_contributors,
-        commit_activity, issues_opened, age_days,
+        stars_gained_week,
+        forks_gained,
+        new_contributors,
+        commit_activity,
+        issues_opened,
+        age_days,
     )
     raw = sum(b["parts"].values())
     return round(min(raw * b["recency_multiplier"], 100.0), 2)
@@ -97,7 +100,10 @@ LIFECYCLE_STAGES = ("breakout", "emerging", "established", "fading")
 
 
 def classify_lifecycle(
-    gain7: int, prior_weekly_avg: float | None, age_days: int, total_stars: int,
+    gain7: int,
+    prior_weekly_avg: float | None,
+    age_days: int,
+    total_stars: int,
 ) -> str:
     """
     Where a repo sits on its growth curve, from the last 7 days of stars versus
@@ -137,7 +143,10 @@ def acceleration(gain7: int, prior_weekly_avg: float) -> float:
 
 
 def is_breakout_candidate(
-    gain7: int, prior_weekly_avg: float | None, age_days: int, total_stars: int,
+    gain7: int,
+    prior_weekly_avg: float | None,
+    age_days: int,
+    total_stars: int,
 ) -> bool:
     return (
         prior_weekly_avg is not None
@@ -271,8 +280,11 @@ async def compute_weekly_metrics(session: AsyncSession, week_start: date) -> int
     repo_updates = []
     for m in rows:
         score = compute_momentum_score(
-            m.stars_gained, m.forks_gained, m.new_contributors or 0,
-            m.commit_activity or 0, m.issues_opened or 0,
+            m.stars_gained,
+            m.forks_gained,
+            m.new_contributors or 0,
+            m.commit_activity or 0,
+            m.issues_opened or 0,
             int(m.age_days or 0),
         )
         weekly_updates.append({"score": score, "rid": m.repository_id, "ws": week_start})
@@ -280,13 +292,11 @@ async def compute_weekly_metrics(session: AsyncSession, week_start: date) -> int
 
     if weekly_updates:
         await session.execute(
-            text("UPDATE weekly_metrics SET momentum_score = :score "
-                 "WHERE repository_id = :rid AND week_start = :ws"),
+            text("UPDATE weekly_metrics SET momentum_score = :score WHERE repository_id = :rid AND week_start = :ws"),
             weekly_updates,
         )
         await session.execute(
-            text("UPDATE repositories SET momentum_score = :score, stars_gained_week = :sw "
-                 "WHERE id = :rid"),
+            text("UPDATE repositories SET momentum_score = :score, stars_gained_week = :sw WHERE id = :rid"),
             repo_updates,
         )
 
@@ -357,9 +367,13 @@ async def aggregate_category_snapshots(session: AsyncSession, snapshot_date: dat
                   radar_status = EXCLUDED.radar_status
             """),
             {
-                "cid": cat.id, "d": snapshot_date, "ts": int(row.total_stars),
-                "rc": row.repo_count, "sw": int(row.stars_gained_week),
-                "ms": round(current_score, 2), "rs": radar,
+                "cid": cat.id,
+                "d": snapshot_date,
+                "ts": int(row.total_stars),
+                "rc": row.repo_count,
+                "sw": int(row.stars_gained_week),
+                "ms": round(current_score, 2),
+                "rs": radar,
             },
         )
 

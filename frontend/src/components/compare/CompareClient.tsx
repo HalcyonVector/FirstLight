@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { getRepository, getRepositoryMetrics, search as searchApi } from "@/lib/api";
@@ -19,7 +19,7 @@ export function CompareClient() {
       .split(",")
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isFinite(n) && n > 0)
-      .slice(0, MAX)
+      .slice(0, MAX),
   );
   const [pick, setPick] = useState("");
 
@@ -111,7 +111,15 @@ export function CompareClient() {
         <div className="cmpchips">
           {repos.map((r, i) => (
             <span key={r.id} className="cmpchip">
-              <i style={{ width: 10, height: 10, borderRadius: "50%", background: COLORS[i], display: "inline-block" }} />
+              <i
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: COLORS[i],
+                  display: "inline-block",
+                }}
+              />
               {r.name}
               <button onClick={() => removeId(r.id)} title="Remove">
                 ✕
@@ -169,7 +177,9 @@ export function CompareClient() {
       )}
 
       <div className="foot">
-        <div className="fb">{ids.length} / {MAX} repositories</div>
+        <div className="fb">
+          {ids.length} / {MAX} repositories
+        </div>
         <div className="fm">Copy the URL to share this comparison</div>
       </div>
     </div>
@@ -186,7 +196,11 @@ function GrowthOverlay({ metrics }: { metrics: (RepoMetrics | undefined)[] }) {
   const hasAny = series.some((s) => s.length > 2);
 
   if (!hasAny) {
-    return <div className="note" style={{ margin: 0 }}>No metric history yet for these repositories.</div>;
+    return (
+      <div className="note" style={{ margin: 0 }}>
+        No metric history yet for these repositories.
+      </div>
+    );
   }
 
   return (
@@ -198,7 +212,9 @@ function GrowthOverlay({ metrics }: { metrics: (RepoMetrics | undefined)[] }) {
         const range = mx - mn || 1;
         const X = (idx: number) => pad + (idx / (maxLen - 1)) * (w - pad * 2);
         const Y = (v: number) => h - pad - ((v - mn) / range) * (h - pad * 2);
-        const d = s.map((v, idx) => `${idx ? "L" : "M"}${X(idx).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+        const d = s
+          .map((v, idx) => `${idx ? "L" : "M"}${X(idx).toFixed(1)} ${Y(v).toFixed(1)}`)
+          .join(" ");
         return (
           <path
             key={i}
@@ -207,7 +223,11 @@ function GrowthOverlay({ metrics }: { metrics: (RepoMetrics | undefined)[] }) {
             stroke={COLORS[i]}
             strokeWidth="2"
             strokeLinejoin="round"
-            style={{ strokeDasharray: 4000, strokeDashoffset: 4000, animation: `draw 1.6s var(--ease) ${i * 0.15}s forwards` }}
+            style={{
+              strokeDasharray: 4000,
+              strokeDashoffset: 4000,
+              animation: `draw 1.6s var(--ease) ${i * 0.15}s forwards`,
+            }}
           />
         );
       })}

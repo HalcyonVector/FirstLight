@@ -208,15 +208,21 @@ export function WatchlistClient() {
         <button className="watchbtn" onClick={copyShareLink} disabled={!items.length}>
           Copy share link
         </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importFile} />
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={importFile}
+        />
         {msg && <span className="wlmsg">{msg}</span>}
       </div>
 
       {items.length === 0 ? (
         <div className="note" style={{ marginTop: 30 }}>
           You&apos;re not watching anything yet. Open any repository and press{" "}
-          <b style={{ color: "var(--ember)" }}>☆ Watch</b>, or tap ☆ on a dashboard leaderboard row. Moving
-          browsers? Use Import with a file you exported, or open a share link.
+          <b style={{ color: "var(--ember)" }}>☆ Watch</b>, or tap ☆ on a dashboard leaderboard row.
+          Moving browsers? Use Import with a file you exported, or open a share link.
         </div>
       ) : (
         <div style={{ marginTop: 22 }}>

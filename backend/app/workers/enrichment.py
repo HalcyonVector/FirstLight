@@ -6,7 +6,7 @@ best-effort; refresh.py runs them in order and logs failures without stopping.
 
 import asyncio
 import logging
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from statistics import median
 
 from sqlalchemy import text
@@ -54,17 +54,19 @@ async def _growth_rows(session: AsyncSession, today: date) -> list[dict]:
         ),
         {"today": today},
     )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rows = []
     for r in result.fetchall():
         created = r.github_created_at
-        rows.append({
-            "id": r.id,
-            "stars": int(r.latest_stars or 0),
-            "age_days": (now - created).days if created else 365,
-            "gain7": int(r.gain7),
-            "prior_avg": weekly_average(int(r.gain_prior), r.prior_days),
-        })
+        rows.append(
+            {
+                "id": r.id,
+                "stars": int(r.latest_stars or 0),
+                "age_days": (now - created).days if created else 365,
+                "gain7": int(r.gain7),
+                "prior_avg": weekly_average(int(r.gain_prior), r.prior_days),
+            }
+        )
     return rows
 
 
@@ -73,9 +75,7 @@ async def update_lifecycles_and_calls(session: AsyncSession, today: date) -> Non
     if not rows:
         return
 
-    stages = [
-        classify_lifecycle(r["gain7"], r["prior_avg"], r["age_days"], r["stars"]) for r in rows
-    ]
+    stages = [classify_lifecycle(r["gain7"], r["prior_avg"], r["age_days"], r["stars"]) for r in rows]
     await session.execute(
         text(
             "UPDATE repositories r SET lifecycle = t.lc "
@@ -133,12 +133,11 @@ async def update_lifecycles_and_calls(session: AsyncSession, today: date) -> Non
     ).scalar() or 0
     room = settings.CALLS_PER_WEEK - made
     if room > 0:
-        called = {
-            r[0] for r in (await session.execute(text("SELECT repository_id FROM breakout_calls"))).fetchall()
-        }
+        called = {r[0] for r in (await session.execute(text("SELECT repository_id FROM breakout_calls"))).fetchall()}
         # Stars arriving without the forks real interest brings aren't a breakout worth calling.
         bought = {
-            r[0] for r in (
+            r[0]
+            for r in (
                 await session.execute(text("SELECT repository_id FROM star_activity WHERE verdict = 'suspicious'"))
             ).fetchall()
         }
@@ -151,7 +150,8 @@ async def update_lifecycles_and_calls(session: AsyncSession, today: date) -> Non
             return call_odds(model, call_features(accel, r["gain7"], r["stars"], r["age_days"]))
 
         pool = [
-            r for r in rows
+            r
+            for r in rows
             if r["id"] not in called
             and r["id"] not in top_rank
             and r["id"] not in bought
@@ -177,7 +177,10 @@ async def update_lifecycles_and_calls(session: AsyncSession, today: date) -> Non
                     """
                 ),
                 {
-                    "id": r["id"], "today": today, "stars": r["stars"], "gain7": r["gain7"],
+                    "id": r["id"],
+                    "today": today,
+                    "stars": r["stars"],
+                    "gain7": r["gain7"],
                     "accel": round(min(acceleration(r["gain7"], r["prior_avg"]), 9999), 2),
                     "prob": round(r["prob"], 3) if r["prob"] is not None else None,
                 },
@@ -268,9 +271,16 @@ async def check_star_activity(session: AsyncSession) -> None:
         typical = median(r.forks_week / r.stars_week for r in rows)
         today = date.today()
         checks = [
-            {"rid": r.rid, "d": today, "s": int(r.stars_week), "f": int(r.forks_week),
-             "t": round(typical, 4), "v": activity_verdict(r.stars_week, r.forks_week, typical)}
-            for r in rows if r.judged
+            {
+                "rid": r.rid,
+                "d": today,
+                "s": int(r.stars_week),
+                "f": int(r.forks_week),
+                "t": round(typical, 4),
+                "v": activity_verdict(r.stars_week, r.forks_week, typical),
+            }
+            for r in rows
+            if r.judged
         ]
         if checks:
             await session.execute(
@@ -284,8 +294,13 @@ async def check_star_activity(session: AsyncSession) -> None:
                 checks,
             )
         flagged = sum(1 for c in checks if c["v"] == "suspicious")
-        logger.info("Star activity: %d of %d fast growers judged (young, not lists), typical %.3f forks per star, %d flagged",
-                    len(checks), len(rows), typical, flagged)
+        logger.info(
+            "Star activity: %d of %d fast growers judged (young, not lists), typical %.3f forks per star, %d flagged",
+            len(checks),
+            len(rows),
+            typical,
+            flagged,
+        )
     await session.commit()
 
 

@@ -14,12 +14,19 @@ export const OG = {
 };
 
 /** Filled sparkline as an SVG path pair (line, area) in a w×h box. */
-export function ogSpark(values: number[], w: number, h: number): { line: string; area: string } | null {
+export function ogSpark(
+  values: number[],
+  w: number,
+  h: number,
+): { line: string; area: string } | null {
   if (values.length < 2) return null;
   const mx = Math.max(...values);
   const mn = Math.min(...values);
   const range = mx - mn || 1;
-  const pts = values.map((v, i) => [(i / (values.length - 1)) * w, h - 6 - ((v - mn) / range) * (h - 12)]);
+  const pts = values.map((v, i) => [
+    (i / (values.length - 1)) * w,
+    h - 6 - ((v - mn) / range) * (h - 12),
+  ]);
   const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   return { line, area: `${line} L${w} ${h} L0 ${h} Z` };
 }
@@ -51,7 +58,15 @@ export function OgFrame({ kicker, children }: { kicker: string; children: React.
         <div style={{ display: "flex" }}>
           First<span style={{ color: OG.ember }}>Light</span>
         </div>
-        <div style={{ display: "flex", fontSize: 20, color: OG.dim, letterSpacing: 3, textTransform: "uppercase" }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 20,
+            color: OG.dim,
+            letterSpacing: 3,
+            textTransform: "uppercase",
+          }}
+        >
           {kicker}
         </div>
       </div>

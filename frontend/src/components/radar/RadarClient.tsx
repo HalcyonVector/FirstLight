@@ -9,7 +9,11 @@ import type { RadarCategory } from "@/lib/types";
 import { formatDelta } from "@/lib/utils";
 
 export function RadarClient() {
-  const { data, isLoading } = useQuery({ queryKey: ["radar"], queryFn: getRadar, staleTime: 5 * 60_000 });
+  const { data, isLoading } = useQuery({
+    queryKey: ["radar"],
+    queryFn: getRadar,
+    staleTime: 5 * 60_000,
+  });
 
   const points: RadarCategory[] = useMemo(() => {
     if (!data) return [];
@@ -43,9 +47,27 @@ export function RadarClient() {
       </div>
 
       <div className="rails">
-        <Rail title="Rising" mark="▲" cls="r" items={data?.rising ?? []} loading={isLoading && !data} />
-        <Rail title="Stable" mark="—" cls="s" items={data?.stable ?? []} loading={isLoading && !data} />
-        <Rail title="Declining" mark="▼" cls="d" items={data?.declining ?? []} loading={isLoading && !data} />
+        <Rail
+          title="Rising"
+          mark="▲"
+          cls="r"
+          items={data?.rising ?? []}
+          loading={isLoading && !data}
+        />
+        <Rail
+          title="Stable"
+          mark="—"
+          cls="s"
+          items={data?.stable ?? []}
+          loading={isLoading && !data}
+        />
+        <Rail
+          title="Declining"
+          mark="▼"
+          cls="d"
+          items={data?.declining ?? []}
+          loading={isLoading && !data}
+        />
       </div>
 
       <div className="foot">
@@ -68,7 +90,11 @@ function RadarChart({ points }: { points: RadarCategory[] }) {
     return "stable";
   };
   const color = (c: RadarCategory) =>
-    status(c) === "rising" ? "var(--gain)" : status(c) === "declining" ? "var(--loss)" : "var(--dim)";
+    status(c) === "rising"
+      ? "var(--gain)"
+      : status(c) === "declining"
+        ? "var(--loss)"
+        : "var(--dim)";
 
   const poly = points
     .map((c, i) => {
@@ -79,7 +105,12 @@ function RadarChart({ points }: { points: RadarCategory[] }) {
     .join(" ");
 
   return (
-    <svg className="radarsvg" viewBox="0 0 400 400" role="img" aria-label="Technology momentum radar">
+    <svg
+      className="radarsvg"
+      viewBox="0 0 400 400"
+      role="img"
+      aria-label="Technology momentum radar"
+    >
       {[40, 80, 120, 160].map((r) => (
         <circle key={r} cx={cx} cy={cy} r={r} fill="none" stroke="var(--rule)" strokeWidth="1" />
       ))}
@@ -93,7 +124,15 @@ function RadarChart({ points }: { points: RadarCategory[] }) {
         strokeDasharray="3 4"
         opacity="0.7"
       />
-      {points.length > 2 && <polygon points={poly} fill="var(--glow)" stroke="var(--ember)" strokeWidth="1" opacity="0.5" />}
+      {points.length > 2 && (
+        <polygon
+          points={poly}
+          fill="var(--glow)"
+          stroke="var(--ember)"
+          strokeWidth="1"
+          opacity="0.5"
+        />
+      )}
       {points.map((c, i) => {
         const a = (i / n) * Math.PI * 2 - Math.PI / 2;
         const rr = (c.momentum_score / 100) * R;
@@ -113,7 +152,13 @@ function RadarChart({ points }: { points: RadarCategory[] }) {
               strokeWidth="0.6"
             />
             <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="5" fill={color(c)}>
-              <animate attributeName="r" values="3;6;3" dur="2.6s" begin={`${i * 0.2}s`} repeatCount="indefinite" />
+              <animate
+                attributeName="r"
+                values="3;6;3"
+                dur="2.6s"
+                begin={`${i * 0.2}s`}
+                repeatCount="indefinite"
+              />
             </circle>
             <text
               x={lx.toFixed(1)}
@@ -165,7 +210,11 @@ function Rail({
               </div>
             </Link>
           ))}
-      {!loading && !items.length && <div className="rm" style={{ color: "var(--dim2)", padding: "12px 0" }}>None</div>}
+      {!loading && !items.length && (
+        <div className="rm" style={{ color: "var(--dim2)", padding: "12px 0" }}>
+          None
+        </div>
+      )}
     </div>
   );
 }

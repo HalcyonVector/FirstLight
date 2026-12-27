@@ -13,7 +13,7 @@ The odds and hype steps do real work only once a day.
 import json
 import logging
 from collections import Counter
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 import httpx
 from sqlalchemy import text
@@ -50,6 +50,7 @@ MATCH_RULE = 3
 
 
 # ---------------------------------------------------------------- spikes
+
 
 async def detect_spikes(session: AsyncSession, today: date) -> None:
     rows = (
@@ -132,8 +133,8 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
         return lobsters_hosts[host]
 
     async def _one(client: httpx.AsyncClient, s, lobsters_gh: list[dict]) -> tuple[int, list[dict]]:
-        start = datetime.combine(s.spike_date - timedelta(days=3), time.min, tzinfo=timezone.utc)
-        end = datetime.combine(s.spike_date + timedelta(days=1), time.max, tzinfo=timezone.utc)
+        start = datetime.combine(s.spike_date - timedelta(days=3), time.min, tzinfo=UTC)
+        end = datetime.combine(s.spike_date + timedelta(days=1), time.max, tzinfo=UTC)
         home = homepage_key(s.homepage_url)
         queries = [f"{s.owner}/{s.name}"] + ([home] if home else [])
         stories: dict[str, dict] = {}
@@ -142,8 +143,14 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
                 if h["points"] >= HN_MIN_POINTS and matches_repo(h, s.owner, s.name, home):
                     stories[h["id"]] = h
         causes = [
-            {"kind": "hn", "title": h["title"], "points": h["points"], "comments": h["comments"],
-             "at": h["at"], "url": f"https://news.ycombinator.com/item?id={h['id']}"}
+            {
+                "kind": "hn",
+                "title": h["title"],
+                "points": h["points"],
+                "comments": h["comments"],
+                "at": h["at"],
+                "url": f"https://news.ycombinator.com/item?id={h['id']}",
+            }
             for h in sorted(stories.values(), key=lambda h: -h["points"])[:2]
         ]
 
@@ -151,23 +158,42 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
         if home:
             lob += await _lobsters_host(client, home.split("/")[0])
         lob = [
-            x for x in lob
-            if x["points"] >= LOBSTERS_MIN_POINTS and within(x["at"], start, end)
+            x
+            for x in lob
+            if x["points"] >= LOBSTERS_MIN_POINTS
+            and within(x["at"], start, end)
             and matches_repo(x, s.owner, s.name, home)
         ]
         if lob:
             top = max(lob, key=lambda x: x["points"])
-            causes.append({"kind": "lobsters", "title": top["title"], "points": top["points"],
-                           "comments": top["comments"], "at": top["at"], "url": top["link"]})
+            causes.append(
+                {
+                    "kind": "lobsters",
+                    "title": top["title"],
+                    "points": top["points"],
+                    "comments": top["comments"],
+                    "at": top["at"],
+                    "url": top["link"],
+                }
+            )
 
         posts = [
-            p for p in await social_service.bluesky_posts(client, s.name, start, end)
+            p
+            for p in await social_service.bluesky_posts(client, s.name, start, end)
             if p["points"] >= BLUESKY_MIN_LIKES and post_matches_repo(p, s.owner, s.name, home)
         ]
         if posts:
             top = max(posts, key=lambda p: p["points"])
-            causes.append({"kind": "bluesky", "title": top["title"], "points": top["points"],
-                           "comments": top["comments"], "at": top["at"], "url": top["link"]})
+            causes.append(
+                {
+                    "kind": "bluesky",
+                    "title": top["title"],
+                    "points": top["points"],
+                    "comments": top["comments"],
+                    "at": top["at"],
+                    "url": top["link"],
+                }
+            )
         release = (
             await session.execute(
                 text(
@@ -182,8 +208,9 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
             )
         ).first()
         if release:
-            causes.append({"kind": "release", "title": release.tag, "url": release.url,
-                           "at": release.published_at.isoformat()})
+            causes.append(
+                {"kind": "release", "title": release.tag, "url": release.url, "at": release.published_at.isoformat()}
+            )
         return s.id, causes
 
     async with httpx.AsyncClient(headers={"User-Agent": "FirstLight/1.0 (spike explanations)"}) as client:
@@ -196,10 +223,7 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
         # Releases are read from the shared session, so look up one spike at a time.
         results = [await _one(client, s, lobsters_gh) for s in todo]
     await session.execute(
-        text(
-            "UPDATE star_spikes SET causes = CAST(:causes AS jsonb), checked_at = NOW(), rule = :rule "
-            "WHERE id = :id"
-        ),
+        text("UPDATE star_spikes SET causes = CAST(:causes AS jsonb), checked_at = NOW(), rule = :rule WHERE id = :id"),
         [{"id": sid, "causes": json.dumps(c), "rule": MATCH_RULE} for sid, c in results],
     )
     await session.execute(
@@ -209,8 +233,12 @@ async def explain_spikes(session: AsyncSession, today: date) -> None:
     await session.commit()
     explained = sum(1 for _, c in results if c)
     kinds = Counter(c["kind"] for _, cs in results for c in cs)
-    logger.info("Spikes explained: %d of %d checked (%s)", explained, len(results),
-                ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())) or "no causes found")
+    logger.info(
+        "Spikes explained: %d of %d checked (%s)",
+        explained,
+        len(results),
+        ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())) or "no causes found",
+    )
 
 
 # ---------------------------------------------------------------- odds
@@ -266,7 +294,9 @@ async def train_call_model(session: AsyncSession, today: date) -> None:
     """Refit the odds model from a backtest over all stored history, once a day."""
     # Retrain anyway if today's model predates the trust check (no "usable" flag).
     last = (
-        await session.execute(text("SELECT trained_on, model->'usable' IS NOT NULL AS checked FROM call_model WHERE id = 1"))
+        await session.execute(
+            text("SELECT trained_on, model->'usable' IS NOT NULL AS checked FROM call_model WHERE id = 1")
+        )
     ).first()
     if last and last.trained_on == today and last.checked:
         return
@@ -297,15 +327,31 @@ async def train_call_model(session: AsyncSession, today: date) -> None:
                 WHERE call_samples.sample_date = EXCLUDED.sample_date
                 """
             ),
-            [{"rid": r.rid, "d": r.date, "accel": round(min(float(r.accel), 99_999_999), 2), "gain7": int(r.gain7),
-              "stars": int(r.stars_total), "age": int(r.age), "best_rank": r.best_rank} for r in rows],
+            [
+                {
+                    "rid": r.rid,
+                    "d": r.date,
+                    "accel": round(min(float(r.accel), 99_999_999), 2),
+                    "gain7": int(r.gain7),
+                    "stars": int(r.stars_total),
+                    "age": int(r.age),
+                    "best_rank": r.best_rank,
+                }
+                for r in rows
+            ],
         )
     banked = (
         await session.execute(text("SELECT sample_date, accel, gain7, stars, age, best_rank FROM call_samples"))
     ).fetchall()
     samples = [
-        {"date": b.sample_date, "accel": float(b.accel), "gain7": int(b.gain7), "stars": int(b.stars),
-         "age": int(b.age), "hit": b.best_rank is not None and b.best_rank <= settings.CALL_HIT_RANK}
+        {
+            "date": b.sample_date,
+            "accel": float(b.accel),
+            "gain7": int(b.gain7),
+            "stars": int(b.stars),
+            "age": int(b.age),
+            "hit": b.best_rank is not None and b.best_rank <= settings.CALL_HIT_RANK,
+        }
         for b in banked
     ]
     if samples:
@@ -313,13 +359,16 @@ async def train_call_model(session: AsyncSession, today: date) -> None:
             f"top {n}: {sum(1 for b in banked if b.best_rank is not None and b.best_rank <= n)}"
             for n in (25, 50, 100, 200)
         )
-        logger.info("Call odds: %d banked breakouts reached %s (hit bar is top %d)",
-                    len(samples), rates, settings.CALL_HIT_RANK)
+        logger.info(
+            "Call odds: %d banked breakouts reached %s (hit bar is top %d)", len(samples), rates, settings.CALL_HIT_RANK
+        )
     result = train_and_backtest(samples)
     if result is None:
         logger.info(
             "Call odds: not enough history yet (%d banked breakouts, %d reached the top %d; need 40 and 5)",
-            len(samples), sum(x["hit"] for x in samples), settings.CALL_HIT_RANK,
+            len(samples),
+            sum(x["hit"] for x in samples),
+            settings.CALL_HIT_RANK,
         )
         return
     await session.execute(
@@ -346,7 +395,10 @@ async def train_call_model(session: AsyncSession, today: date) -> None:
     bt = result["backtest"] or {}
     logger.info(
         "Call odds: model fitted on %d samples (%d hits); backtest skill %s on %s held-out hits, %s",
-        result["samples"], result["positives"], bt.get("skill"), bt.get("test_hits"),
+        result["samples"],
+        result["positives"],
+        bt.get("skill"),
+        bt.get("test_hits"),
         "in use" if result["model"]["usable"] else "not better than the average yet, using the average",
     )
 
@@ -379,7 +431,9 @@ SELECT d.rid, d.date, d.gain7, d.commits FROM d JOIN hot USING (rid) ORDER BY d.
 
 async def update_hype_curves(session: AsyncSession, today: date) -> None:
     """Rebuild hype_curves once a day (it only changes with a new day of data)."""
-    done = (await session.execute(text("SELECT 1 FROM hype_curves WHERE as_of >= :today LIMIT 1"), {"today": today})).first()
+    done = (
+        await session.execute(text("SELECT 1 FROM hype_curves WHERE as_of >= :today LIMIT 1"), {"today": today})
+    ).first()
     if done:
         return
     await session.execute(text("SET LOCAL statement_timeout = '120s'"))

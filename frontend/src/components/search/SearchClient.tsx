@@ -70,7 +70,11 @@ export function SearchClient() {
 
       <div className="filters">
         {FILTERS.map((f) => (
-          <button key={f} className={`chip ${filter === f ? "on" : ""}`} onClick={() => setFilter(f)}>
+          <button
+            key={f}
+            className={`chip ${filter === f ? "on" : ""}`}
+            onClick={() => setFilter(f)}
+          >
             {f}
           </button>
         ))}
@@ -78,7 +82,9 @@ export function SearchClient() {
 
       <div style={{ marginTop: 20 }}>
         {debounced.trim().length < 2 ? (
-          <div className="note">Type at least two characters to search across every tracked repository.</div>
+          <div className="note">
+            Type at least two characters to search across every tracked repository.
+          </div>
         ) : results.length ? (
           results.map((r) => (
             <Link key={r.id} className="sresult" href={`/repos/${r.id}`}>

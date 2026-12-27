@@ -18,7 +18,10 @@ export function useWatchlist() {
   }, []);
 
   const isWatched = useCallback((id: number) => items.some((w) => w.id === id), [items]);
-  const toggle = useCallback((item: Omit<WatchItem, "baseline_momentum" | "watched_at">) => toggleWatch(item), []);
+  const toggle = useCallback(
+    (item: Omit<WatchItem, "baseline_momentum" | "watched_at">) => toggleWatch(item),
+    [],
+  );
   const remove = useCallback((id: number) => removeFromWatchlist(id), []);
 
   return { items, isWatched, toggle, remove };

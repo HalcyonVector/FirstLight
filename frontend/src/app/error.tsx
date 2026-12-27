@@ -1,6 +1,12 @@
 "use client";
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function Error({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   return (
     <div className="fade-up" style={{ marginTop: 56 }}>
       <div className="kicker">Something broke</div>
@@ -16,6 +22,8 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <button className="watchbtn on" onClick={reset}>
           Try again
         </button>
+        {/* A full page load on purpose: it clears whatever state caused the error. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className="watchbtn" href="/">
           ← Dashboard
         </a>

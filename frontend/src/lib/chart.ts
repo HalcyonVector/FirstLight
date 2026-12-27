@@ -12,7 +12,7 @@ export function sparkPath(values: number[], w: number, h: number): string {
         `${i ? "L" : "M"}${((i / (values.length - 1)) * w).toFixed(1)} ${(
           h -
           ((n - mn) / r) * h
-        ).toFixed(1)}`
+        ).toFixed(1)}`,
     )
     .join(" ");
 }

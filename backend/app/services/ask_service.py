@@ -53,7 +53,7 @@ def clean_filter(raw: dict, languages: list[str], categories: dict[str, str]) ->
     out: dict = {}
     lang = raw.get("language")
     if isinstance(lang, str):
-        match = next((l for l in languages if l.lower() == lang.lower()), None)
+        match = next((name for name in languages if name.lower() == lang.lower()), None)
         if match:
             out["language"] = match
     cat = raw.get("category")
@@ -93,9 +93,9 @@ def heuristic_filter(q: str, languages: list[str], categories: dict[str, str]) -
     raw: dict = {}
 
     for lang in sorted(languages, key=len, reverse=True):
-        l = lang.lower()
-        pattern = r"(?<![a-z0-9])" + re.escape(l) + r"(?![a-z0-9+#])"
-        if l == "go":
+        lowered = lang.lower()
+        pattern = r"(?<![a-z0-9])" + re.escape(lowered) + r"(?![a-z0-9+#])"
+        if lowered == "go":
             pattern = r"\b(golang|go)\b(?! to)"
         if re.search(pattern, s):
             raw["language"] = lang
@@ -134,7 +134,7 @@ def heuristic_filter(q: str, languages: list[str], categories: dict[str, str]) -
         raw["sort"] = "newest"
 
     if not any(k in raw for k in ("language", "category", "lifecycle")):
-        lang_words = {l.lower() for l in languages}
+        lang_words = {name.lower() for name in languages}
         words = [w for w in re.findall(r"[a-z0-9+#.\-]+", s) if w not in _STOP and w not in lang_words]
         words = [w for w in words if not re.fullmatch(r"\d+k?", w)]
         if words:

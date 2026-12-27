@@ -2,7 +2,7 @@
 Analytics endpoints: language leaderboard and per-repo sparkline series.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
@@ -117,7 +117,7 @@ async def get_breakouts(db: AsyncSession = Depends(get_db)):
         },
     )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     breakouts = []
     for row in result.fetchall():
         d = dict(row._mapping)

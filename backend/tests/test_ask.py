@@ -38,9 +38,16 @@ def test_free_text_fallback():
 
 def test_clean_filter_rejects_unknown_values():
     f = clean_filter(
-        {"language": "COBOL", "category": "nope", "sort": "drop table", "limit": 500,
-         "lifecycle": "zombie", "min_stars": "-5"},
-        LANGS, CATS,
+        {
+            "language": "COBOL",
+            "category": "nope",
+            "sort": "drop table",
+            "limit": 500,
+            "lifecycle": "zombie",
+            "min_stars": "-5",
+        },
+        LANGS,
+        CATS,
     )
     assert f == {"sort": "momentum", "limit": 20}
 

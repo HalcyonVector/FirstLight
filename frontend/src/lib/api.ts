@@ -80,8 +80,7 @@ export const unsubscribePush = (endpoint: string) =>
   postJSON<{ status: string }>("/push/unsubscribe", { endpoint });
 
 // ─── Dashboard ────────────────────────────────────────────────────────────────
-export const getDashboard = (): Promise<DashboardData> =>
-  fetchJSON<DashboardData>("/dashboard");
+export const getDashboard = (): Promise<DashboardData> => fetchJSON<DashboardData>("/dashboard");
 
 // ─── Repositories ────────────────────────────────────────────────────────────
 export const getRepositories = (params?: {
@@ -109,8 +108,7 @@ export const getTrends = (period = "7d"): Promise<TrendsResponse> =>
 export const getCategoryTrend = (slug: string, period = "30d"): Promise<CategoryTrendDetail> =>
   fetchJSON<CategoryTrendDetail>(`/trends/${slug}`, { period });
 
-export const getRadar = (): Promise<RadarData> =>
-  fetchJSON<RadarData>("/trends/radar");
+export const getRadar = (): Promise<RadarData> => fetchJSON<RadarData>("/trends/radar");
 
 // ─── Search ──────────────────────────────────────────────────────────────────
 export const search = (q: string, limit = 20, language?: string): Promise<SearchResult> =>

@@ -58,7 +58,10 @@ export function OddsChip({ prob }: { prob?: number | null }) {
   if (prob == null) return null;
   const pct = Math.round(prob * 100);
   return (
-    <span className={`odds ${pct >= 50 ? "hi" : pct >= 25 ? "mid" : "lo"}`} title="Model's odds this call reaches the weekly top list within 30 days">
+    <span
+      className={`odds ${pct >= 50 ? "hi" : pct >= 25 ? "mid" : "lo"}`}
+      title="Model's odds this call reaches the weekly top list within 30 days"
+    >
       {pct}% odds
     </span>
   );
@@ -72,7 +75,13 @@ const EXAMPLES = [
 ];
 
 /** Plain-English question box; submits to /ask. */
-export function AskBox({ initial = "", autoFocus = false }: { initial?: string; autoFocus?: boolean }) {
+export function AskBox({
+  initial = "",
+  autoFocus = false,
+}: {
+  initial?: string;
+  autoFocus?: boolean;
+}) {
   const router = useRouter();
   const [q, setQ] = useState(initial);
   const [example, setExample] = useState(EXAMPLES[0]);
@@ -120,7 +129,15 @@ export function useFollows() {
 }
 
 /** Chip that follows/unfollows a category or language for the For You feed. */
-export function FollowChip({ kind, value, label }: { kind: keyof Follows; value: string; label?: string }) {
+export function FollowChip({
+  kind,
+  value,
+  label,
+}: {
+  kind: keyof Follows;
+  value: string;
+  label?: string;
+}) {
   const follows = useFollows();
   const on = follows[kind].includes(value);
   return (

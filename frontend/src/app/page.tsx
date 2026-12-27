@@ -21,5 +21,7 @@ export default async function DashboardPage() {
     orNull(getSpikes(7)),
   ]);
 
-  return <DashboardClient initialData={data} sky={sky} calls={calls} spikes={spikes?.spikes ?? null} />;
+  return (
+    <DashboardClient initialData={data} sky={sky} calls={calls} spikes={spikes?.spikes ?? null} />
+  );
 }

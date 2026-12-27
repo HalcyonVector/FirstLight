@@ -3,13 +3,33 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getCalls, getDashboard, getDigest, getRepository, getRepositoryMetrics, getSpikes } from "@/lib/api";
-import type { CallsResponse, CategoryMomentum, DashboardData, ExplainedSpike, RepoCard, StarCheck } from "@/lib/types";
+import {
+  getCalls,
+  getDashboard,
+  getDigest,
+  getRepository,
+  getRepositoryMetrics,
+  getSpikes,
+} from "@/lib/api";
+import type {
+  CallsResponse,
+  CategoryMomentum,
+  DashboardData,
+  ExplainedSpike,
+  RepoCard,
+  StarCheck,
+} from "@/lib/types";
 import type { SkyData } from "@/lib/sky";
 import { cn, formatStat, formatDelta, relativeTime } from "@/lib/utils";
 import { WatchButton } from "@/components/shared/WatchButton";
 import { AreaChart, shortDate } from "@/components/shared/Charts";
-import { AskBox, LifecycleChip, OddsChip, StarFlag, useStarChecks } from "@/components/shared/Signals";
+import {
+  AskBox,
+  LifecycleChip,
+  OddsChip,
+  StarFlag,
+  useStarChecks,
+} from "@/components/shared/Signals";
 import { CAUSE_LABEL, releaseMarkers, spikeCauseLine, spikeMarkers } from "@/lib/markers";
 import { Sparkline } from "@/components/shared/Sparkline";
 import { Opening } from "@/components/dashboard/Opening";
@@ -49,90 +69,99 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
     <div>
       <Opening initialSky={sky} initialCalls={calls} initialSpikes={spikes} />
       <AskBox />
-      {isLoading && !data ? <DashboardSkeleton /> : <>
-
-      {lead ? (
-        <section className="front">
-          <LeadStory repo={lead} hasVelocity={hasVelocity} />
-          <aside className="side frontside">
-            <div className="sidehead">
-              <h3>Hottest today</h3>
-              <span className="pg">▲▼ vs yesterday</span>
-            </div>
-            <Clip count={Math.min(today.length, 8)} limit={5} label="today">
-              {today.slice(0, 8).map((r, i) => (
-                <LeaderEntry key={r.id} rank={i + 1} repo={r} spark={sparks[String(r.id)]} check={checks[String(r.id)]} />
-              ))}
-            </Clip>
-          </aside>
-        </section>
+      {isLoading && !data ? (
+        <DashboardSkeleton />
       ) : (
-        <EmptyState />
-      )}
-
-      {tier2.length > 0 && (
         <>
+          {lead ? (
+            <section className="front">
+              <LeadStory repo={lead} hasVelocity={hasVelocity} />
+              <aside className="side frontside">
+                <div className="sidehead">
+                  <h3>Hottest today</h3>
+                  <span className="pg">▲▼ vs yesterday</span>
+                </div>
+                <Clip count={Math.min(today.length, 8)} limit={5} label="today">
+                  {today.slice(0, 8).map((r, i) => (
+                    <LeaderEntry
+                      key={r.id}
+                      rank={i + 1}
+                      repo={r}
+                      spark={sparks[String(r.id)]}
+                      check={checks[String(r.id)]}
+                    />
+                  ))}
+                </Clip>
+              </aside>
+            </section>
+          ) : (
+            <EmptyState />
+          )}
+
+          {tier2.length > 0 && (
+            <>
+              <div className="rulehead">
+                Also rising this week <span className="meta">by stars gained</span>
+              </div>
+              <div className="tier2">
+                {tier2.map((r, i) => (
+                  <Story key={r.id} repo={r} rank={i + 2} spark={sparks[String(r.id)]} />
+                ))}
+              </div>
+            </>
+          )}
+
+          <WhyTheyJumped />
+
+          <div className="cols">
+            <CallsBox />
+            <ShippedBox />
+          </div>
+
           <div className="rulehead">
-            Also rising this week <span className="meta">by stars gained</span>
+            Category momentum <span className="meta">composite velocity · 0–100</span>
           </div>
-          <div className="tier2">
-            {tier2.map((r, i) => (
-              <Story key={r.id} repo={r} rank={i + 2} spark={sparks[String(r.id)]} />
-            ))}
-          </div>
-        </>
-      )}
-
-      <WhyTheyJumped />
-
-      <div className="cols">
-        <CallsBox />
-        <ShippedBox />
-      </div>
-
-      <div className="rulehead">
-        Category momentum <span className="meta">composite velocity · 0–100</span>
-      </div>
-      <Clip className="catgrid" count={cats.length} limit={4} label="categories">
-        {cats.map((c) => (
-          <CategoryCard key={c.category.id} c={c} />
-        ))}
-      </Clip>
-
-      {aiEco.length > 0 && (
-        <>
-          <div className="rulehead">
-            AI ecosystem <span className="meta">agents · llm · inference</span>
-          </div>
-          <Clip count={aiEco.length} limit={5} label="AI repos">
-            {aiEco.map((r) => (
-              <Link key={r.id} className="mini" href={`/repos/${r.id}`}>
-                <span className="mn">{r.full_name}</span>
-                <span className="mg">{formatDelta(r.stars_gained_week)}</span>
-              </Link>
+          <Clip className="catgrid" count={cats.length} limit={4} label="categories">
+            {cats.map((c) => (
+              <CategoryCard key={c.category.id} c={c} />
             ))}
           </Clip>
+
+          {aiEco.length > 0 && (
+            <>
+              <div className="rulehead">
+                AI ecosystem <span className="meta">agents · llm · inference</span>
+              </div>
+              <Clip count={aiEco.length} limit={5} label="AI repos">
+                {aiEco.map((r) => (
+                  <Link key={r.id} className="mini" href={`/repos/${r.id}`}>
+                    <span className="mn">{r.full_name}</span>
+                    <span className="mg">{formatDelta(r.stars_gained_week)}</span>
+                  </Link>
+                ))}
+              </Clip>
+            </>
+          )}
+
+          <div className="foot">
+            <div className="fb">
+              First<span style={{ color: "var(--ember)" }}>Light</span>
+            </div>
+            <div className="fm" suppressHydrationWarning>
+              {data?.snapshot_days
+                ? `${data.snapshot_days} daily snapshot${data.snapshot_days === 1 ? "" : "s"}${
+                    data.data_since
+                      ? ` since ${new Date(data.data_since).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
+                      : ""
+                  }`
+                : "Data collecting…"}
+              {data?.generated_at && <UpdatedAt iso={data.generated_at} />}
+              {" · "}
+              <Link href="/rss.xml">RSS</Link>
+            </div>
+          </div>
         </>
       )}
-
-      <div className="foot">
-        <div className="fb">
-          First<span style={{ color: "var(--ember)" }}>Light</span>
-        </div>
-        <div className="fm" suppressHydrationWarning>
-          {data?.snapshot_days
-            ? `${data.snapshot_days} daily snapshot${data.snapshot_days === 1 ? "" : "s"}${
-                data.data_since
-                  ? ` since ${new Date(data.data_since).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
-                  : ""
-              }`
-            : "Data collecting…"}
-          {data?.generated_at && <UpdatedAt iso={data.generated_at} />}
-          {" · "}
-          <Link href="/rss.xml">RSS</Link>
-        </div>
-      </div>
-      </>}
     </div>
   );
 }
@@ -141,7 +170,14 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
 function UpdatedAt({ iso }: { iso: string }) {
   const [text, setText] = useState("");
   useEffect(() => {
-    setText(new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }));
+    setText(
+      new Date(iso).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    );
   }, [iso]);
   return text ? <> · updated {text}</> : null;
 }
@@ -173,28 +209,40 @@ function LeadStory({ repo, hasVelocity }: { repo: RepoCard; hasVelocity: boolean
       {/* Hold the chart's space while it loads, so the headline doesn't jump down when it arrives. */}
       {chartPending ? (
         <div className="leadchart top chartwait" aria-busy="true" />
-      ) : daily.length > 2 && (
-        <div className="leadchart top">
-          <AreaChart
-            values={daily.map((d) => d.stars_total)}
-            labels={daily.map((d) => shortDate(d.date))}
-            markers={[...releaseMarkers(daily, detail?.releases ?? []), ...spikeMarkers(daily, detail?.spikes ?? [])]}
-            height={180}
-          />
-        </div>
+      ) : (
+        daily.length > 2 && (
+          <div className="leadchart top">
+            <AreaChart
+              values={daily.map((d) => d.stars_total)}
+              labels={daily.map((d) => shortDate(d.date))}
+              markers={[
+                ...releaseMarkers(daily, detail?.releases ?? []),
+                ...spikeMarkers(daily, detail?.spikes ?? []),
+              ]}
+              height={180}
+            />
+          </div>
+        )
       )}
       <h2 className="big">
         <Link href={`/repos/${repo.id}`}>{repo.name}</Link>{" "}
         <span className="ember">
-          {hasVelocity ? `adds ${formatStat(repo.stars_gained_week)} stars in a week.` : "leads the board."}
+          {hasVelocity
+            ? `adds ${formatStat(repo.stars_gained_week)} stars in a week.`
+            : "leads the board."}
         </span>
       </h2>
       <p className="standfirst">{repo.description ?? "No description provided."}</p>
       {why && (
-        <a className="whyline" href={whyLink ?? `/repos/${repo.id}`} target={whyLink ? "_blank" : undefined} rel="noopener noreferrer">
+        <a
+          className="whyline"
+          href={whyLink ?? `/repos/${repo.id}`}
+          target={whyLink ? "_blank" : undefined}
+          rel="noopener noreferrer"
+        >
           <b>Why:</b> {spikeCauseLine(why)}
-          {why.causes[0]?.kind !== "release" && <> &ldquo;{why.causes[0].title}&rdquo;</>} · +{formatStat(why.gain)} stars on{" "}
-          {shortDate(why.date)}
+          {why.causes[0]?.kind !== "release" && <> &ldquo;{why.causes[0].title}&rdquo;</>} · +
+          {formatStat(why.gain)} stars on {shortDate(why.date)}
         </a>
       )}
       <div className="byline">
@@ -229,7 +277,8 @@ function Story({ repo, rank, spark }: { repo: RepoCard; rank: number; spark?: nu
       <p>{repo.verdict ?? repo.description ?? "No description provided."}</p>
       <div className="smeta">
         <span>
-          <b>{formatDelta(repo.stars_gained_week)}</b> this week · momentum {Math.round(repo.momentum_score)}
+          <b>{formatDelta(repo.stars_gained_week)}</b> this week · momentum{" "}
+          {Math.round(repo.momentum_score)}
         </span>
         <Sparkline values={spark ?? []} width={70} height={22} color="var(--gain)" />
       </div>
@@ -238,17 +287,26 @@ function Story({ repo, rank, spark }: { repo: RepoCard; rank: number; spark?: nu
 }
 
 function CallsBox() {
-  const { data } = useQuery({ queryKey: ["calls"], queryFn: getCalls, staleTime: 5 * 60_000, retry: false });
+  const { data } = useQuery({
+    queryKey: ["calls"],
+    queryFn: getCalls,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
   const open = (data?.calls ?? []).filter((c) => c.status === "open").slice(0, 5);
   const rec = data?.record;
   return (
     <div>
       <div className="rulehead">
-        Breakout calls <Link className="meta" href="/breakouts">track record →</Link>
+        Breakout calls{" "}
+        <Link className="meta" href="/breakouts">
+          track record →
+        </Link>
       </div>
       {rec && rec.hits + rec.misses > 0 && (
         <p className="callrec">
-          <b>{rec.hits}</b> of {rec.hits + rec.misses} called repos reached the weekly top {rec.hit_rank}
+          <b>{rec.hits}</b> of {rec.hits + rec.misses} called repos reached the weekly top{" "}
+          {rec.hit_rank}
           {rec.avg_lead_days != null && <>, on average {rec.avg_lead_days} days after the call</>}.
         </p>
       )}
@@ -256,7 +314,11 @@ function CallsBox() {
         open.map((c) => (
           <Link key={c.id} className="mini" href={`/repos/${c.id}`}>
             <span className="mn">{c.full_name}</span>
-            {c.prob != null ? <OddsChip prob={c.prob} /> : <span className="mg">{c.accel.toFixed(1)}× pace</span>}
+            {c.prob != null ? (
+              <OddsChip prob={c.prob} />
+            ) : (
+              <span className="mg">{c.accel.toFixed(1)}× pace</span>
+            )}
           </Link>
         ))
       ) : (
@@ -270,12 +332,20 @@ function CallsBox() {
 }
 
 function ShippedBox() {
-  const { data } = useQuery({ queryKey: ["digest"], queryFn: getDigest, staleTime: 5 * 60_000, retry: false });
+  const { data } = useQuery({
+    queryKey: ["digest"],
+    queryFn: getDigest,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
   const shipped = (data?.shipped ?? []).slice(0, 6);
   return (
     <div>
       <div className="rulehead">
-        What shipped <Link className="meta" href="/this-week">this week →</Link>
+        What shipped{" "}
+        <Link className="meta" href="/this-week">
+          this week →
+        </Link>
       </div>
       {shipped.length ? (
         shipped.map((r) => (
@@ -288,7 +358,9 @@ function ShippedBox() {
           </Link>
         ))
       ) : (
-        <p className="emptyline">Releases from the top repositories show up here after the next refresh.</p>
+        <p className="emptyline">
+          Releases from the top repositories show up here after the next refresh.
+        </p>
       )}
     </div>
   );
@@ -296,7 +368,12 @@ function ShippedBox() {
 
 /** This week's biggest star spikes that have a public trigger (Hacker News, a release). */
 function WhyTheyJumped() {
-  const { data } = useQuery({ queryKey: ["spikes", 7], queryFn: () => getSpikes(7), staleTime: 5 * 60_000, retry: false });
+  const { data } = useQuery({
+    queryKey: ["spikes", 7],
+    queryFn: () => getSpikes(7),
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
   const spikes = (data?.spikes ?? []).slice(0, 4);
   if (!spikes.length) return null;
   return (
@@ -367,7 +444,10 @@ function LeaderEntry({
           <Sparkline values={spark ?? []} width={56} height={20} color="var(--gain)" />
         </span>
         <div>
-          <div className="gv" style={repo.stars_gained_today ? undefined : { color: "var(--dim2)" }}>
+          <div
+            className="gv"
+            style={repo.stars_gained_today ? undefined : { color: "var(--dim2)" }}
+          >
             {repo.stars_gained_today ? formatDelta(repo.stars_gained_today) : "—"}
           </div>
           <div className="gl">today</div>
@@ -426,7 +506,11 @@ function Clip({
   const clipped = !open && count > limit;
   return (
     <>
-      <div className={cn(className, clipped && "clip")} style={{ ["--clip" as string]: limit }} data-limit={limit}>
+      <div
+        className={cn(className, clipped && "clip")}
+        style={{ ["--clip" as string]: limit }}
+        data-limit={limit}
+      >
         {children}
       </div>
       {clipped && (

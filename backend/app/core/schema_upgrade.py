@@ -184,7 +184,7 @@ async def bootstrap_if_empty(session: AsyncSession) -> bool:
     # The API's startup and a refresh can both arrive at an empty database;
     # the lock makes the second wait, then find the tables already there.
     await session.execute(text("SELECT pg_advisory_xact_lock(727001)"))
-    exists =(await session.execute(text("SELECT to_regclass('public.repositories')"))).scalar()
+    exists = (await session.execute(text("SELECT to_regclass('public.repositories')"))).scalar()
     if exists is not None:
         return False
     logger.warning("Empty database: applying %s", BASE_SCHEMA.name)

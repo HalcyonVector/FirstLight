@@ -31,12 +31,12 @@ else:
     _ssl_ctx.verify_mode = ssl.CERT_NONE
     engine = create_async_engine(
         _url,
-        poolclass=NullPool,           # external pooler owns the connections
+        poolclass=NullPool,  # external pooler owns the connections
         pool_pre_ping=True,
         echo=settings.DEBUG,
         connect_args={
             "ssl": _ssl_ctx,
-            "statement_cache_size": 0,          # PgBouncer transaction-mode safe
+            "statement_cache_size": 0,  # PgBouncer transaction-mode safe
             "prepared_statement_cache_size": 0,
             # Unique statement names so they never collide on a pooler-reused
             # server connection (fixes intermittent DuplicatePreparedStatementError).

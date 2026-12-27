@@ -29,9 +29,9 @@ export function AskClient() {
         Ask in <span className="ember">plain English.</span>
       </h1>
       <p className="standfirst">
-        Mention a language, a category, a size (&ldquo;under 2k stars&rdquo;), an age (&ldquo;new&rdquo;) or a
-        stage (&ldquo;breaking out&rdquo;, &ldquo;fading&rdquo;), and how to rank (&ldquo;fastest-growing&rdquo;,
-        &ldquo;today&rdquo;, &ldquo;most starred&rdquo;).
+        Mention a language, a category, a size (&ldquo;under 2k stars&rdquo;), an age
+        (&ldquo;new&rdquo;) or a stage (&ldquo;breaking out&rdquo;, &ldquo;fading&rdquo;), and how
+        to rank (&ldquo;fastest-growing&rdquo;, &ldquo;today&rdquo;, &ldquo;most starred&rdquo;).
       </p>
       <AskBox initial={q} autoFocus={!q} />
 
@@ -44,10 +44,15 @@ export function AskClient() {
             </div>
           )}
           <div className="rulehead">
-            Results <span className="meta">{data ? `${data.repos.length} repos · ${data.took_ms}ms` : ""}</span>
+            Results{" "}
+            <span className="meta">
+              {data ? `${data.repos.length} repos · ${data.took_ms}ms` : ""}
+            </span>
           </div>
           {isFetching && !data ? (
-            Array.from({ length: 5 }).map((_, i) => <div key={i} className="skel" style={{ height: 58, marginBottom: 10 }} />)
+            Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="skel" style={{ height: 58, marginBottom: 10 }} />
+            ))
           ) : isError ? (
             <div className="note">Couldn&apos;t answer that right now. Try again in a moment.</div>
           ) : data?.repos.length ? (
@@ -65,7 +70,12 @@ export function AskClient() {
                 </div>
                 <div className="rt rtwatch">
                   <span className="lspark">
-                    <Sparkline values={sparks[String(r.id)]} width={56} height={20} color="var(--gain)" />
+                    <Sparkline
+                      values={sparks[String(r.id)]}
+                      width={56}
+                      height={20}
+                      color="var(--gain)"
+                    />
                   </span>
                   <div>
                     <div className="gv">{formatDelta(r.stars_gained_week)}</div>
@@ -89,8 +99,8 @@ export function AskClient() {
             ))
           ) : data ? (
             <div className="note">
-              Nothing matched. Try fewer conditions, or a broader word (&ldquo;database&rdquo; instead of a product
-              name).
+              Nothing matched. Try fewer conditions, or a broader word (&ldquo;database&rdquo;
+              instead of a product name).
             </div>
           ) : null}
         </>

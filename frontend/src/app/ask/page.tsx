@@ -9,7 +9,13 @@ export const metadata: Metadata = {
 
 export default function AskPage() {
   return (
-    <Suspense fallback={<div className="note" style={{ marginTop: 40 }}>Loading…</div>}>
+    <Suspense
+      fallback={
+        <div className="note" style={{ marginTop: 40 }}>
+          Loading…
+        </div>
+      }
+    >
       <AskClient />
     </Suspense>
   );

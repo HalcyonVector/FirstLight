@@ -26,7 +26,12 @@ export const shortName = (full: string) => full.split("/").pop() ?? full;
 export function toSkyPoints(items: RepoCard[]): SkyPoint[] {
   return items
     .filter((r) => r.stars_gained_week > 0 && r.latest_stars > 0)
-    .map((r) => ({ id: r.id, full_name: r.full_name, stars: r.latest_stars, gain: r.stars_gained_week }));
+    .map((r) => ({
+      id: r.id,
+      full_name: r.full_name,
+      stars: r.latest_stars,
+      gain: r.stars_gained_week,
+    }));
 }
 
 export function toSkyCalls(calls: BreakoutCall[]): SkyCall[] {
@@ -79,7 +84,8 @@ export interface SkyFrame {
   font: number;
 }
 
-const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const hits = (a: Box, b: Box) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 const round = (v: number) => Math.round(v * 10) / 10;
 
@@ -98,8 +104,14 @@ export function layoutSky(points: SkyPoint[], allCalls: SkyCall[], f: SkyFrame):
   if (points.length < 2) return null;
   const called = new Set(allCalls.map((c) => c.id));
   const cutoff = Math.min(...points.map((p) => p.gain));
-  const everyStars = [...points.map((p) => p.stars), ...allCalls.flatMap((c) => [c.stars, c.starsAtCall])];
-  const everyGain = [...points.map((p) => p.gain), ...allCalls.flatMap((c) => [c.gain, c.gainAtCall])];
+  const everyStars = [
+    ...points.map((p) => p.stars),
+    ...allCalls.flatMap((c) => [c.stars, c.starsAtCall]),
+  ];
+  const everyGain = [
+    ...points.map((p) => p.gain),
+    ...allCalls.flatMap((c) => [c.gain, c.gainAtCall]),
+  ];
   const x0 = Math.min(...everyStars) * 0.5;
   const x1 = Math.max(...everyStars) * 1.25;
   const y0 = Math.min(Math.min(...everyGain) * 0.7, cutoff * 0.12);
@@ -110,7 +122,9 @@ export function layoutSky(points: SkyPoint[], allCalls: SkyCall[], f: SkyFrame):
   const sy = (v: number) => round(f.h - f.pad.b - scale(v, y0, y1) * (f.h - f.pad.t - f.pad.b));
 
   const horizonY = sy(cutoff);
-  const dots = points.filter((p) => !called.has(p.id)).map((p) => ({ ...p, x: sx(p.stars), y: sy(p.gain) }));
+  const dots = points
+    .filter((p) => !called.has(p.id))
+    .map((p) => ({ ...p, x: sx(p.stars), y: sy(p.gain) }));
   const calls = allCalls.map((c) => ({
     ...c,
     x: sx(c.stars),
@@ -154,7 +168,10 @@ export function layoutSky(points: SkyPoint[], allCalls: SkyCall[], f: SkyFrame):
     }
   };
   calls.forEach((c) => place(c, true));
-  [...dots].sort((a, b) => b.gain - a.gain).slice(0, f.names).forEach((d) => place(d, false));
+  [...dots]
+    .sort((a, b) => b.gain - a.gain)
+    .slice(0, f.names)
+    .forEach((d) => place(d, false));
 
   return {
     dots,

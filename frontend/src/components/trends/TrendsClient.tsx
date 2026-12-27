@@ -24,7 +24,11 @@ export function TrendsViewTabs({ active }: { active: "list" | "radar" }) {
 }
 
 export function TrendsClient() {
-  const { data, isLoading } = useQuery({ queryKey: ["radar"], queryFn: getRadar, staleTime: 5 * 60_000 });
+  const { data, isLoading } = useQuery({
+    queryKey: ["radar"],
+    queryFn: getRadar,
+    staleTime: 5 * 60_000,
+  });
 
   // The backend already buckets each category; keep its status rather than re-deriving one.
   const all: (RadarCategory & { status: Status })[] = data
@@ -63,13 +67,16 @@ export function TrendsClient() {
                 <div>
                   <div className="tn">{c.category.name}</div>
                   <div className="td">
-                    {c.repo_count.toLocaleString()} repos · {formatDelta(c.stars_gained_week)} stars this week
+                    {c.repo_count.toLocaleString()} repos · {formatDelta(c.stars_gained_week)} stars
+                    this week
                   </div>
                 </div>
                 <div className="tspark">
                   <div className="mbar">
                     <i style={{ width: `${Math.min(100, c.momentum_score)}%` }} />
-                    <b style={{ left: `${Math.max(0, Math.min(100, c.momentum_score - delta))}%` }} />
+                    <b
+                      style={{ left: `${Math.max(0, Math.min(100, c.momentum_score - delta))}%` }}
+                    />
                   </div>
                 </div>
                 <div className="tsc">
@@ -84,7 +91,9 @@ export function TrendsClient() {
           })}
         </div>
       ) : (
-        <div className="note">No trend data yet. Categories appear once snapshots are computed.</div>
+        <div className="note">
+          No trend data yet. Categories appear once snapshots are computed.
+        </div>
       )}
 
       <HypeTable />

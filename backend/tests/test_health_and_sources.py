@@ -2,7 +2,7 @@
 
 import logging
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.services.digest_service import cause_text
 from app.services.forecast_service import lifetime_points, post_matches_repo, within
@@ -18,9 +18,12 @@ def test_healthy_run_has_no_issues():
 def test_failed_step_ai_outage_and_full_database_are_reported():
     warnings = Counter({AI_LOGGER: 20})
     issues = health_issues(
-        [("star spikes", "relation does not exist")], warnings,
-        {AI_LOGGER: "AI insight failed: 404 Not Found"}, insights_attempted=20,
-        db_bytes=420 * MB, db_limit=500 * MB,
+        [("star spikes", "relation does not exist")],
+        warnings,
+        {AI_LOGGER: "AI insight failed: 404 Not Found"},
+        insights_attempted=20,
+        db_bytes=420 * MB,
+        db_limit=500 * MB,
     )
     assert len(issues) == 3
     assert issues[0].startswith("Step failed: star spikes")
@@ -55,8 +58,8 @@ def test_bluesky_post_matches_by_link_or_text():
 
 
 def test_within_handles_offsets():
-    start = datetime(2026, 11, 1, tzinfo=timezone.utc)
-    end = datetime(2026, 11, 4, 23, 59, tzinfo=timezone.utc)
+    start = datetime(2026, 11, 1, tzinfo=UTC)
+    end = datetime(2026, 11, 4, 23, 59, tzinfo=UTC)
     assert within("2026-11-02T04:52:32.741-05:00", start, end)  # Lobsters style
     assert within("2026-11-03T10:00:00Z", start, end)  # Bluesky style
     assert not within("2026-10-20T10:00:00Z", start, end)
@@ -70,7 +73,7 @@ def test_cause_text_reads_naturally():
 
 
 def test_lifetime_points_walk_back_from_todays_total():
-    week = lambda d: int(datetime(2026, 11, d, tzinfo=timezone.utc).timestamp())  # noqa: E731
+    week = lambda d: int(datetime(2026, 11, d, tzinfo=UTC).timestamp())  # noqa: E731
     weeks = [{"week": week(8), "total": 30}, {"week": week(1), "total": 50}]  # newest first
     assert lifetime_points(weeks, 1000) == [
         {"week": "2026-11-01", "stars": 970},

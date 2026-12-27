@@ -32,15 +32,15 @@ def test_parse_insight_coerces_list_valued_string_field():
     )
     out = _parse_insight(raw, "qwen2.5:7b", 123)
     assert out is not None
-    assert out["tech_stack"] == "C++, CMake, Docker"       # list -> string
-    assert out["competitors"] == '["a/b", "c/d"]'          # list -> json string
-    assert out["tags"] == ["cli", "ai"]                    # stays a list
+    assert out["tech_stack"] == "C++, CMake, Docker"  # list -> string
+    assert out["competitors"] == '["a/b", "c/d"]'  # list -> json string
+    assert out["tags"] == ["cli", "ai"]  # stays a list
     assert out["model_used"] == "qwen2.5:7b"
     assert out["tokens_used"] == 123
 
 
 def test_parse_insight_strips_markdown_fence():
-    raw = "```json\n{\"verdict\": \"worth it\"}\n```"
+    raw = '```json\n{"verdict": "worth it"}\n```'
     out = _parse_insight(raw, "m", 0)
     assert out is not None
     assert out["verdict"] == "worth it"
@@ -87,7 +87,9 @@ def _fake_groq(monkeypatch, spent: set[str]):
         return httpx.Response(200, json=OK_BODY)
 
     real = httpx.AsyncClient
-    monkeypatch.setattr(ai_service.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setattr(
+        ai_service.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw)
+    )
     monkeypatch.setattr(settings, "AI_PROVIDER", "groq")
     monkeypatch.setattr(settings, "LLM_API_KEY", "test")
     monkeypatch.setattr(settings, "LLM_MODEL", "openai/gpt-oss-120b")

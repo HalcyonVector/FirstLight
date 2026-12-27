@@ -65,12 +65,13 @@ export function SiteFooter() {
           <section>
             <h4>About</h4>
             <p>
-              FirstLight watches GitHub for repositories gaining stars faster than usual, explains each spike
-              from releases and public discussion, and puts odds on which ones keep growing.
+              FirstLight watches GitHub for repositories gaining stars faster than usual, explains
+              each spike from releases and public discussion, and puts odds on which ones keep
+              growing.
             </p>
             <p className="fnote">
-              Odds are a statistical estimate, not advice. Summaries are written by a language model and can be
-              wrong, so check the linked sources.
+              Odds are a statistical estimate, not advice. Summaries are written by a language model
+              and can be wrong, so check the linked sources.
             </p>
             <p>
               <Ext href={REPO}>Source code on GitHub</Ext>

@@ -50,11 +50,21 @@ async def get_calls(db: AsyncSession = Depends(get_db)):
         data["model"] = await _call_model(db)
     except Exception:  # noqa: BLE001 -- table not created yet
         await db.rollback()
-        data = {"calls": [], "record": {"total": 0, "hits": 0, "misses": 0, "open": 0,
-                                        "hit_rate": None, "avg_lead_days": None,
-                                        "hit_rank": settings.CALL_HIT_RANK,
-                                        "window_days": settings.CALL_WINDOW_DAYS},
-                "live_calibration": {"n": 0, "bins": [], "brier": None}, "model": None}
+        data = {
+            "calls": [],
+            "record": {
+                "total": 0,
+                "hits": 0,
+                "misses": 0,
+                "open": 0,
+                "hit_rate": None,
+                "avg_lead_days": None,
+                "hit_rank": settings.CALL_HIT_RANK,
+                "window_days": settings.CALL_WINDOW_DAYS,
+            },
+            "live_calibration": {"n": 0, "bins": [], "brier": None},
+            "model": None,
+        }
     await cache_set("calls:v2", data, settings.CACHE_TTL_DASHBOARD)
     return data
 
@@ -159,8 +169,8 @@ async def get_star_checks(ids: str = Query(..., max_length=2000), db: AsyncSessi
     """Star activity verdicts for a set of repos (only fast growers are checked)."""
     try:
         id_list = [int(x) for x in ids.split(",") if x.strip()][:100]
-    except ValueError:
-        raise HTTPException(status_code=422, detail="ids must be comma-separated integers")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="ids must be comma-separated integers") from exc
     if not id_list:
         return {"checks": {}}
     try:
@@ -176,11 +186,17 @@ async def get_star_checks(ids: str = Query(..., max_length=2000), db: AsyncSessi
     except Exception:  # noqa: BLE001
         await db.rollback()
         rows = []
-    return {"checks": {
-        str(r.repository_id): {"verdict": r.verdict, "stars_week": r.stars_week, "forks_week": r.forks_week,
-                               "typical_ratio": float(r.typical_ratio)}
-        for r in rows
-    }}
+    return {
+        "checks": {
+            str(r.repository_id): {
+                "verdict": r.verdict,
+                "stars_week": r.stars_week,
+                "forks_week": r.forks_week,
+                "typical_ratio": float(r.typical_ratio),
+            }
+            for r in rows
+        }
+    }
 
 
 _LOGIN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")
@@ -205,16 +221,18 @@ async def for_user(login: str = Query(..., min_length=1, max_length=39), db: Asy
         raise HTTPException(status_code=503, detail="Star lookups are paused for today. Try again tomorrow.")
     try:
         starred = await github_service.get_starred(login)
-    except Exception:  # noqa: BLE001
-        raise HTTPException(status_code=502, detail="GitHub didn't answer. Try again in a minute.")
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail="GitHub didn't answer. Try again in a minute.") from exc
     if starred is None:
         raise HTTPException(status_code=404, detail=f"No GitHub user called {login}.")
     profile = star_profile(starred)
     mine = {s["full_name"].lower() for s in starred if s.get("full_name")}
     rows = (
         await db.execute(
-            text(f"SELECT {_CARD_COLS} FROM repositories r WHERE r.is_archived = FALSE "
-                 "ORDER BY r.momentum_score DESC LIMIT 500")
+            text(
+                f"SELECT {_CARD_COLS} FROM repositories r WHERE r.is_archived = FALSE "
+                "ORDER BY r.momentum_score DESC LIMIT 500"
+            )
         )
     ).fetchall()
     picks = []
@@ -232,8 +250,7 @@ async def for_user(login: str = Query(..., min_length=1, max_length=39), db: Asy
         "topics": [t for t, _ in profile["topics"].most_common(6)],
         "languages": [lang for lang, _ in profile["languages"].most_common(3)],
         "repos": [
-            {**card, "shared_topics": shared, "like": closest_starred(card, starred)}
-            for _, card, shared in picks[:12]
+            {**card, "shared_topics": shared, "like": closest_starred(card, starred)} for _, card, shared in picks[:12]
         ],
     }
     await cache_set(key, data, settings.RADAR_CACHE_TTL)
@@ -249,8 +266,8 @@ async def get_releases(
     """Recent releases for a set of repos (watchlist / For You)."""
     try:
         id_list = [int(x) for x in ids.split(",") if x.strip()][:100]
-    except ValueError:
-        raise HTTPException(status_code=422, detail="ids must be comma-separated integers")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="ids must be comma-separated integers") from exc
     if not id_list:
         return {"releases": []}
     try:
@@ -316,7 +333,8 @@ async def _vocab(db: AsyncSession) -> tuple[list[str], dict[str, str]]:
     if cached:
         return cached["languages"], cached["categories"]
     langs = [
-        r[0] for r in (
+        r[0]
+        for r in (
             await db.execute(
                 text(
                     "SELECT language FROM repositories WHERE language IS NOT NULL "
@@ -325,10 +343,7 @@ async def _vocab(db: AsyncSession) -> tuple[list[str], dict[str, str]]:
             )
         ).fetchall()
     ]
-    cats = {
-        r.slug: r.name
-        for r in (await db.execute(text("SELECT slug, name FROM technology_categories"))).fetchall()
-    }
+    cats = {r.slug: r.name for r in (await db.execute(text("SELECT slug, name FROM technology_categories"))).fetchall()}
     await cache_set("ask:vocab:v1", {"languages": langs, "categories": cats}, 86400)
     return langs, cats
 

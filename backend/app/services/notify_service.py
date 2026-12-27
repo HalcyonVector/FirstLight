@@ -20,9 +20,7 @@ def _email_recipients() -> list[str]:
 
 def any_channel_configured() -> bool:
     return bool(
-        settings.DISCORD_WEBHOOK_URL
-        or settings.SLACK_WEBHOOK_URL
-        or (settings.RESEND_API_KEY and _email_recipients())
+        settings.DISCORD_WEBHOOK_URL or settings.SLACK_WEBHOOK_URL or (settings.RESEND_API_KEY and _email_recipients())
     )
 
 

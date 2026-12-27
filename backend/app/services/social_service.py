@@ -42,15 +42,17 @@ async def lobsters_domain(client: httpx.AsyncClient, host: str, pages: int = 1) 
             logger.warning("Lobsters lookup failed for %s: %s", host, e)
             break
         for s in items if isinstance(items, list) else []:
-            out.append({
-                "id": s.get("short_id"),
-                "title": s.get("title") or "",
-                "url": s.get("url") or "",
-                "points": int(s.get("score") or 0),
-                "comments": int(s.get("comment_count") or 0),
-                "at": s.get("created_at"),
-                "link": s.get("short_id_url") or f"{LOBSTERS}/s/{s.get('short_id')}",
-            })
+            out.append(
+                {
+                    "id": s.get("short_id"),
+                    "title": s.get("title") or "",
+                    "url": s.get("url") or "",
+                    "points": int(s.get("score") or 0),
+                    "comments": int(s.get("comment_count") or 0),
+                    "at": s.get("created_at"),
+                    "link": s.get("short_id_url") or f"{LOBSTERS}/s/{s.get('short_id')}",
+                }
+            )
         if not items:
             break
     return out
@@ -59,12 +61,7 @@ async def lobsters_domain(client: httpx.AsyncClient, host: str, pages: int = 1) 
 def _post_links(post: dict) -> list[str]:
     """Every URL a Bluesky post carries: link facets and an embedded card."""
     record = post.get("record") or {}
-    links = [
-        f.get("uri")
-        for facet in record.get("facets") or []
-        for f in facet.get("features") or []
-        if f.get("uri")
-    ]
+    links = [f.get("uri") for facet in record.get("facets") or [] for f in facet.get("features") or [] if f.get("uri")]
     external = ((post.get("embed") or {}).get("external") or {}).get("uri")
     if external:
         links.append(external)
@@ -76,9 +73,13 @@ async def bluesky_posts(client: httpx.AsyncClient, query: str, start: datetime, 
     try:
         resp = await client.get(
             BLUESKY_SEARCH,
-            params={"q": query, "sort": "top", "limit": 25,
-                    "since": start.isoformat().replace("+00:00", "Z"),
-                    "until": end.isoformat().replace("+00:00", "Z")},
+            params={
+                "q": query,
+                "sort": "top",
+                "limit": 25,
+                "since": start.isoformat().replace("+00:00", "Z"),
+                "until": end.isoformat().replace("+00:00", "Z"),
+            },
             timeout=15.0,
         )
         resp.raise_for_status()
@@ -90,13 +91,15 @@ async def bluesky_posts(client: httpx.AsyncClient, query: str, start: datetime, 
     for p in posts:
         handle = (p.get("author") or {}).get("handle") or ""
         rkey = (p.get("uri") or "").rsplit("/", 1)[-1]
-        out.append({
-            "id": p.get("uri"),
-            "title": " ".join(((p.get("record") or {}).get("text") or "").split())[:160],
-            "links": _post_links(p),
-            "points": int(p.get("likeCount") or 0),
-            "comments": int(p.get("repostCount") or 0),
-            "at": (p.get("record") or {}).get("createdAt"),
-            "link": f"https://bsky.app/profile/{handle}/post/{rkey}" if handle and rkey else None,
-        })
+        out.append(
+            {
+                "id": p.get("uri"),
+                "title": " ".join(((p.get("record") or {}).get("text") or "").split())[:160],
+                "links": _post_links(p),
+                "points": int(p.get("likeCount") or 0),
+                "comments": int(p.get("repostCount") or 0),
+                "at": (p.get("record") or {}).get("createdAt"),
+                "link": f"https://bsky.app/profile/{handle}/post/{rkey}" if handle and rkey else None,
+            }
+        )
     return out

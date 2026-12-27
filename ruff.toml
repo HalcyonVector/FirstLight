@@ -1,0 +1,15 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["*.md"]
+src = ["backend"]
+
+[lint]
+# Pyflakes, pycodestyle errors, import order, likely bugs, outdated syntax
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+ignore = [
+  "B905", # zip() without strict=: lengths match by construction here
+  "B008", # FastAPI declares dependencies as argument defaults
+]
+
+[lint.per-file-ignores]
+"backend/tests/*" = ["E402"] # test groups import what they need next to the tests

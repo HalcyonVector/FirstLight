@@ -10,9 +10,22 @@ import { spikeCauseLine } from "@/lib/markers";
 
 /** The weekly email, as a page: same sections, same data (/api/v1/digest). */
 export function ThisWeekClient() {
-  const { data: digest, isLoading } = useQuery({ queryKey: ["digest"], queryFn: getDigest, staleTime: 5 * 60_000 });
-  const { data: radar } = useQuery({ queryKey: ["radar"], queryFn: getRadar, staleTime: 5 * 60_000 });
-  const { data: calls } = useQuery({ queryKey: ["calls"], queryFn: getCalls, staleTime: 5 * 60_000, retry: false });
+  const { data: digest, isLoading } = useQuery({
+    queryKey: ["digest"],
+    queryFn: getDigest,
+    staleTime: 5 * 60_000,
+  });
+  const { data: radar } = useQuery({
+    queryKey: ["radar"],
+    queryFn: getRadar,
+    staleTime: 5 * 60_000,
+  });
+  const { data: calls } = useQuery({
+    queryKey: ["calls"],
+    queryFn: getCalls,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
 
   const breakouts = digest?.breakouts ?? [];
   const movers = digest?.movers ?? [];
@@ -20,13 +33,17 @@ export function ThisWeekClient() {
   const story = breakouts[0] ?? movers[0];
   const weekAgo = Date.now() - 7 * 86_400_000;
   const newCalls = (calls?.calls ?? []).filter((c) => new Date(c.called_on).getTime() >= weekAgo);
-  const rising = [...(radar?.rising ?? [])].sort((a, b) => b.change_vs_last_week - a.change_vs_last_week).slice(0, 5);
-  const cooling = [...(radar?.declining ?? [])].sort((a, b) => a.change_vs_last_week - b.change_vs_last_week).slice(0, 5);
+  const rising = [...(radar?.rising ?? [])]
+    .sort((a, b) => b.change_vs_last_week - a.change_vs_last_week)
+    .slice(0, 5);
+  const cooling = [...(radar?.declining ?? [])]
+    .sort((a, b) => a.change_vs_last_week - b.change_vs_last_week)
+    .slice(0, 5);
 
   const now = new Date();
   const range = `${new Date(weekAgo).toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${now.toLocaleDateString(
     "en-US",
-    { month: "short", day: "numeric", year: "numeric" }
+    { month: "short", day: "numeric", year: "numeric" },
   )}`;
 
   return (
@@ -44,34 +61,48 @@ export function ThisWeekClient() {
       {story && (
         <Link className="bigstory" href={`/repos/${story.id}`}>
           <span className="bslabel">Big story</span>
-          This week&apos;s {breakouts.length ? "breakout" : "top mover"}: <b>{story.full_name}</b>, momentum{" "}
-          {Math.round(story.momentum_score)}, {formatDelta(story.stars_gained_week)} stars in 7 days.
+          This week&apos;s {breakouts.length ? "breakout" : "top mover"}: <b>{story.full_name}</b>,
+          momentum {Math.round(story.momentum_score)}, {formatDelta(story.stars_gained_week)} stars
+          in 7 days.
         </Link>
       )}
 
       <div className="rulehead">
         Breakouts <span className="meta">new repos accelerating fast</span>
       </div>
-      {isLoading ? <Skel /> : breakouts.length ? breakouts.map((r, i) => <DigestRow key={r.id} r={r} rank={i + 1} young />) : (
+      {isLoading ? (
+        <Skel />
+      ) : breakouts.length ? (
+        breakouts.map((r, i) => <DigestRow key={r.id} r={r} rank={i + 1} young />)
+      ) : (
         <div className="note">No young repo is accelerating hard enough this week.</div>
       )}
 
       <div className="rulehead">
         Top movers <span className="meta">ranked by momentum</span>
       </div>
-      {isLoading ? <Skel /> : movers.length ? movers.map((r, i) => <DigestRow key={r.id} r={r} rank={i + 1} />) : (
+      {isLoading ? (
+        <Skel />
+      ) : movers.length ? (
+        movers.map((r, i) => <DigestRow key={r.id} r={r} rank={i + 1} />)
+      ) : (
         <div className="note">No movers yet.</div>
       )}
 
       {(digest?.resolved?.length ?? 0) > 0 && (
         <>
           <div className="rulehead">
-            Our calls this week <Link className="meta" href="/breakouts">full track record →</Link>
+            Our calls this week{" "}
+            <Link className="meta" href="/breakouts">
+              full track record →
+            </Link>
           </div>
           {digest!.resolved!.map((c) => (
             <Link key={c.id} className="lentry callrow" href={`/repos/${c.id}`}>
               <div className="rk">
-                <span className={`callstat ${c.status}`}>{c.status === "hit" ? "came true" : "missed"}</span>
+                <span className={`callstat ${c.status}`}>
+                  {c.status === "hit" ? "came true" : "missed"}
+                </span>
               </div>
               <div>
                 <div className="nm">{c.full_name}</div>
@@ -141,7 +172,10 @@ export function ThisWeekClient() {
         </div>
         <div>
           <div className="rulehead">
-            New breakout calls <Link className="meta" href="/breakouts">track record →</Link>
+            New breakout calls{" "}
+            <Link className="meta" href="/breakouts">
+              track record →
+            </Link>
           </div>
           {newCalls.length ? (
             newCalls.map((c) => (
@@ -194,7 +228,8 @@ export function ThisWeekClient() {
       <div className="foot">
         <div className="fb">The Weekly</div>
         <div className="fm">
-          &ldquo;Backed by activity&rdquo; = growth matched by commits or contributors · refreshes every 6h
+          &ldquo;Backed by activity&rdquo; = growth matched by commits or contributors · refreshes
+          every 6h
         </div>
       </div>
     </div>
@@ -202,7 +237,9 @@ export function ThisWeekClient() {
 }
 
 function DigestRow({ r, rank, young }: { r: DigestRepo; rank: number; young?: boolean }) {
-  const age = r.github_created_at ? Math.max(0, Math.floor((Date.now() - new Date(r.github_created_at).getTime()) / 86_400_000)) : null;
+  const age = r.github_created_at
+    ? Math.max(0, Math.floor((Date.now() - new Date(r.github_created_at).getTime()) / 86_400_000))
+    : null;
   return (
     <Link className="lentry" href={`/repos/${r.id}`}>
       <div className="rk">{rank}</div>

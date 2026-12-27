@@ -15,8 +15,7 @@ import asyncio
 import html as _htmllib
 import os
 import sys
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import UTC, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -50,16 +49,17 @@ def _site() -> str:
 _signal = signal
 
 
-def _age_days(m) -> Optional[int]:
+def _age_days(m) -> int | None:
     created = m["github_created_at"]
     if not created:
         return None
     if created.tzinfo is None:
-        created = created.replace(tzinfo=timezone.utc)
-    return (datetime.now(timezone.utc) - created).days
+        created = created.replace(tzinfo=UTC)
+    return (datetime.now(UTC) - created).days
 
 
 # ------------------------- plaintext (Discord / Slack) -------------------------
+
 
 def _lines(rows) -> list:
     if not rows:
@@ -78,7 +78,7 @@ def _lines(rows) -> list:
     return out
 
 
-def _big_story_line(breakouts, movers) -> Optional[str]:
+def _big_story_line(breakouts, movers) -> str | None:
     src = breakouts or movers
     if not src:
         return None
@@ -91,10 +91,7 @@ def _big_story_line(breakouts, movers) -> Optional[str]:
 
 
 def _shipped_lines(shipped) -> list:
-    return [
-        f"- {r._mapping['full_name']} {r._mapping['tag']}  {r._mapping['url'] or ''}".rstrip()
-        for r in shipped
-    ]
+    return [f"- {r._mapping['full_name']} {r._mapping['tag']}  {r._mapping['url'] or ''}".rstrip() for r in shipped]
 
 
 def _week_lines(week: dict) -> list:
@@ -103,11 +100,15 @@ def _week_lines(week: dict) -> list:
         parts += ["", "Our calls this week"]
         for c in week["resolved"]:
             if c["status"] == "hit":
-                parts.append(f"- Came true: {c['full_name']}, called {c['called_on']:%b %d} at "
-                             f"{c['stars_at_call']:,} stars, reached #{c['best_rank']} {c['lead_days']} days later")
+                parts.append(
+                    f"- Came true: {c['full_name']}, called {c['called_on']:%b %d} at "
+                    f"{c['stars_at_call']:,} stars, reached #{c['best_rank']} {c['lead_days']} days later"
+                )
             else:
-                parts.append(f"- Missed: {c['full_name']}, called {c['called_on']:%b %d}, "
-                             "didn't reach the weekly top list in time")
+                parts.append(
+                    f"- Missed: {c['full_name']}, called {c['called_on']:%b %d}, "
+                    "didn't reach the weekly top list in time"
+                )
     if week["spikes"]:
         parts += ["", "Why they jumped"]
         for s in week["spikes"]:
@@ -122,14 +123,16 @@ def _week_sections(week: dict) -> str:
         for c in week["resolved"]:
             if c["status"] == "hit":
                 pill = _pill("came true", "#1a7f37", "#dafbe1")
-                line = (f"Called {c['called_on']:%b %d} at {c['stars_at_call']:,} stars. "
-                        f"Reached #{c['best_rank']} on the weekly list {c['lead_days']} days later.")
+                line = (
+                    f"Called {c['called_on']:%b %d} at {c['stars_at_call']:,} stars. "
+                    f"Reached #{c['best_rank']} on the weekly list {c['lead_days']} days later."
+                )
             else:
                 pill = _pill("missed", "#9a6700", "#fff8c5")
                 line = f"Called {c['called_on']:%b %d}. Didn&rsquo;t reach the weekly top list within 30 days."
             rows.append(f"""
     <tr><td class="gti-rule" style="padding:12px 28px;border-top:1px solid {RULE};">
-      <a href="{_site()}/repos/{c['id']}" class="gti-ink" style="font-family:{SANS};font-size:15px;font-weight:700;color:{INK};text-decoration:none;">{_esc(c['full_name'])}</a>
+      <a href="{_site()}/repos/{c["id"]}" class="gti-ink" style="font-family:{SANS};font-size:15px;font-weight:700;color:{INK};text-decoration:none;">{_esc(c["full_name"])}</a>
       &nbsp;{pill}
       <div class="gti-muted" style="font-family:{SANS};font-size:13px;line-height:19px;color:{MUTED};margin-top:2px;">{line}</div>
     </td></tr>""")
@@ -146,9 +149,9 @@ def _week_sections(week: dict) -> str:
             link = f'<a href="{c.get("url") or "#"}" style="color:{BLUE};">{_esc(cause_text(c))}</a>'
             rows.append(f"""
     <tr><td class="gti-rule" style="padding:12px 28px;border-top:1px solid {RULE};">
-      <a href="{_site()}/repos/{s['id']}" class="gti-ink" style="font-family:{SANS};font-size:15px;font-weight:700;color:{INK};text-decoration:none;">{_esc(s['full_name'])}</a>
+      <a href="{_site()}/repos/{s["id"]}" class="gti-ink" style="font-family:{SANS};font-size:15px;font-weight:700;color:{INK};text-decoration:none;">{_esc(s["full_name"])}</a>
       &nbsp;{_pill(f"+{s['gain']:,} stars", "#1a7f37", "#dafbe1")}
-      <div class="gti-muted" style="font-family:{SANS};font-size:13px;line-height:19px;color:{MUTED};margin-top:2px;">{s['date']:%b %d}, usually {s['baseline']:,} a day. Set off by {link}</div>
+      <div class="gti-muted" style="font-family:{SANS};font-size:13px;line-height:19px;color:{MUTED};margin-top:2px;">{s["date"]:%b %d}, usually {s["baseline"]:,} a day. Set off by {link}</div>
     </td></tr>""")
         html += f"""
     <tr><td style="padding:30px 28px 14px;">
@@ -176,6 +179,7 @@ def _text_body(breakouts, movers, shipped, date_range: str, week: dict | None = 
 
 # ------------------------- HTML email -------------------------
 
+
 def _esc(s) -> str:
     return _htmllib.escape(str(s)) if s is not None else ""
 
@@ -183,7 +187,7 @@ def _esc(s) -> str:
 def _pill(label: str, color: str, bg: str) -> str:
     return (
         f'<span style="display:inline-block;font-family:{SANS};font-size:11px;font-weight:600;'
-        f'color:{color};background:{bg};border-radius:999px;padding:2px 9px;'
+        f"color:{color};background:{bg};border-radius:999px;padding:2px 9px;"
         f'line-height:18px;white-space:nowrap;">{label}</span>'
     )
 
@@ -227,7 +231,8 @@ def _repo_card(i: int, m, is_breakout: bool) -> str:
 
     desc_row = (
         f'<div class="gti-muted" style="font-family:{SANS};font-size:14px;line-height:20px;color:{MUTED};margin:4px 0 0;">{desc}</div>'
-        if desc else ""
+        if desc
+        else ""
     )
 
     return f"""
@@ -278,7 +283,8 @@ def _shipped_section(shipped) -> str:
         snippet = _esc((m["snippet"] or "")[:140])
         snippet_html = (
             f'<div class="gti-muted" style="font-family:{SANS};font-size:13px;line-height:19px;color:{MUTED};margin-top:2px;">{snippet}</div>'
-            if snippet else ""
+            if snippet
+            else ""
         )
         items.append(f"""
     <tr><td class="gti-rule" style="padding:12px 28px;border-top:1px solid {RULE};">
@@ -307,7 +313,8 @@ def _html_body(breakouts, movers, shipped, date_range: str, week: dict | None = 
         </td>
       </tr></table>
     </td></tr>"""
-        if story else ""
+        if story
+        else ""
     )
     preheader = _esc(story or "This week's fastest-rising GitHub repositories")
 
@@ -372,7 +379,7 @@ async def main() -> None:
         print("No notification channel configured; skipping digest.")
         return
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     date_range = f"{(now - timedelta(days=7)):%b %d} - {now:%b %d, %Y}"
 
     async with AsyncSessionLocal() as session:
@@ -383,8 +390,10 @@ async def main() -> None:
     html_body = _html_body(breakouts, movers, shipped, date_range, week)
 
     await notify("FirstLight -- Weekly Digest", text_body, html_body)
-    print(f"Digest sent: {len(breakouts)} breakouts, {len(movers)} movers, {len(shipped)} releases, "
-          f"{len(week['resolved'])} resolved calls, {len(week['spikes'])} explained spikes")
+    print(
+        f"Digest sent: {len(breakouts)} breakouts, {len(movers)} movers, {len(shipped)} releases, "
+        f"{len(week['resolved'])} resolved calls, {len(week['spikes'])} explained spikes"
+    )
 
 
 if __name__ == "__main__":

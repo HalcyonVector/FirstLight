@@ -9,13 +9,14 @@ Ollama is called over plain HTTP (httpx), so no extra dependency is needed.
 import asyncio
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
 
 class DailyLimitReached(Exception):
     """The provider's daily quota for a model is used up; retrying today won't help."""
@@ -281,7 +282,7 @@ def _parse_insight(raw: str, model: str, tokens: int) -> dict | None:
         "tags": _as_list(parsed.get("tags")),
         "model_used": model,
         "tokens_used": tokens,
-        "expires_at": (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
+        "expires_at": (datetime.now(UTC) + timedelta(hours=24)).isoformat(),
     }
 
 

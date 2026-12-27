@@ -40,7 +40,6 @@ export interface Release {
   snippet: string | null;
 }
 
-
 export interface RepoBreakoutCall {
   called_on: string;
   stars_at_call: number;

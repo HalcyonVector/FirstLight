@@ -6,7 +6,13 @@ export const metadata: Metadata = { title: "Search" };
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="note" style={{ marginTop: 40 }}>Loading search…</div>}>
+    <Suspense
+      fallback={
+        <div className="note" style={{ marginTop: 40 }}>
+          Loading search…
+        </div>
+      }
+    >
       <SearchClient />
     </Suspense>
   );

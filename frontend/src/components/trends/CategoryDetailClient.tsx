@@ -70,7 +70,8 @@ export function CategoryDetailClient({ slug }: { slug: string }) {
 
       <div className="chartcard" style={{ marginTop: 26 }}>
         <h4>
-          Momentum over time <span>{snaps.length ? `${snaps.length} snapshots` : "no history yet"}</span>
+          Momentum over time{" "}
+          <span>{snaps.length ? `${snaps.length} snapshots` : "no history yet"}</span>
         </h4>
         {snaps.length > 1 ? (
           <SnapshotChart snapshots={snaps} />
@@ -124,7 +125,9 @@ function SnapshotChart({ snapshots }: { snapshots: TrendSnapshot[] }) {
   const range = mx - mn || 1;
   const X = (i: number) => pad + (i / (snapshots.length - 1)) * (w - pad * 2);
   const Y = (v: number) => h - pad - ((v - mn) / range) * (h - pad * 2);
-  const line = vals.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+  const line = vals
+    .map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`)
+    .join(" ");
   const area = `${line} L${X(vals.length - 1).toFixed(1)} ${h} L${X(0).toFixed(1)} ${h} Z`;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: "auto" }}>
@@ -141,9 +144,18 @@ function SnapshotChart({ snapshots }: { snapshots: TrendSnapshot[] }) {
         stroke="var(--ember)"
         strokeWidth="2"
         strokeLinejoin="round"
-        style={{ strokeDasharray: 3000, strokeDashoffset: 3000, animation: "draw 1.6s var(--ease) forwards" }}
+        style={{
+          strokeDasharray: 3000,
+          strokeDashoffset: 3000,
+          animation: "draw 1.6s var(--ease) forwards",
+        }}
       />
-      <circle cx={X(vals.length - 1).toFixed(1)} cy={Y(vals[vals.length - 1]).toFixed(1)} r="4" fill="var(--ember)" />
+      <circle
+        cx={X(vals.length - 1).toFixed(1)}
+        cy={Y(vals[vals.length - 1]).toFixed(1)}
+        r="4"
+        fill="var(--ember)"
+      />
     </svg>
   );
 }

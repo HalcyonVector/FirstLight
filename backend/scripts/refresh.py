@@ -87,8 +87,9 @@ async def _alert(issues: list[str]) -> None:
     lines = "\n".join(f"- {i}" for i in issues)
     body = f"The FirstLight refresh finished with problems:\n\n{lines}"
     try:
-        await notify(f"FirstLight refresh: {len(issues)} problem{'s' if len(issues) > 1 else ''}", body,
-                     owner_only=True)
+        await notify(
+            f"FirstLight refresh: {len(issues)} problem{'s' if len(issues) > 1 else ''}", body, owner_only=True
+        )
     except Exception as exc:  # noqa: BLE001 -- the alert itself must never fail the run
         print(f"  ! alert email failed: {exc}")
 
@@ -97,10 +98,16 @@ async def main(with_insights: bool) -> None:
     try:
         async with AsyncSessionLocal() as session:
             still_open = await ensure_schema(session)
-        print("→ row-level security: " + (
-            "on for every public table" if still_open == 0
-            else "could not be checked" if still_open < 0
-            else f"{still_open} public table(s) still open"))
+        print(
+            "→ row-level security: "
+            + (
+                "on for every public table"
+                if still_open == 0
+                else "could not be checked"
+                if still_open < 0
+                else f"{still_open} public table(s) still open"
+            )
+        )
         print("→ ingesting trending repos…")
         await _ingest_trending_repos()
         print("→ computing trend scores…")

@@ -1,10 +1,9 @@
-from datetime import datetime, date
-from decimal import Decimal
+from datetime import date, datetime
 
-from pydantic import BaseModel, Field, HttpUrl
-
+from pydantic import BaseModel
 
 # ─── Shared ────────────────────────────────────────────────────────────────────
+
 
 class CategoryOut(BaseModel):
     id: int
@@ -19,8 +18,10 @@ class CategoryOut(BaseModel):
 
 # ─── Repository ────────────────────────────────────────────────────────────────
 
+
 class RepoCard(BaseModel):
     """Compact representation used in lists and cards."""
+
     id: int
     full_name: str
     owner: str
@@ -90,6 +91,7 @@ class InsightOut(BaseModel):
 
 class MomentumBreakdown(BaseModel):
     """Points each signal contributes to the score, before the recency multiplier."""
+
     parts: dict[str, float]
     recency_multiplier: float
     star_anomaly: bool
@@ -98,6 +100,7 @@ class MomentumBreakdown(BaseModel):
 
 class StarCheck(BaseModel):
     """This week's forks per star against the typical fast grower's."""
+
     checked_on: date
     stars_week: int
     forks_week: int
@@ -150,6 +153,7 @@ class HypeCurve(BaseModel):
 
 class RepoDetail(BaseModel):
     """Full repository page data."""
+
     id: int
     github_id: int
     full_name: str
@@ -193,6 +197,7 @@ class RepoMetricsResponse(BaseModel):
 
 # ─── Dashboard ─────────────────────────────────────────────────────────────────
 
+
 class CategoryMomentum(BaseModel):
     category: CategoryOut
     momentum_score: float
@@ -214,6 +219,7 @@ class DashboardResponse(BaseModel):
 
 
 # ─── Trends ────────────────────────────────────────────────────────────────────
+
 
 class TrendSnapshotOut(BaseModel):
     date: date
@@ -242,6 +248,7 @@ class TrendsResponse(BaseModel):
 
 # ─── Radar ─────────────────────────────────────────────────────────────────────
 
+
 class RadarCategory(BaseModel):
     category: CategoryOut
     momentum_score: float
@@ -259,6 +266,7 @@ class RadarResponse(BaseModel):
 
 # ─── Search ────────────────────────────────────────────────────────────────────
 
+
 class SearchResponse(BaseModel):
     repos: list[RepoCard]
     categories: list[CategoryOut]
@@ -267,6 +275,7 @@ class SearchResponse(BaseModel):
 
 
 # ─── Pagination ────────────────────────────────────────────────────────────────
+
 
 class PaginatedRepos(BaseModel):
     items: list[RepoCard]

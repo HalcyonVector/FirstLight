@@ -27,8 +27,7 @@ async function getRegistration(): Promise<ServiceWorkerRegistration> {
 }
 
 export type EnableResult =
-  | { ok: true }
-  | { ok: false; reason: "unsupported" | "server-disabled" | "denied" | "error" };
+  { ok: true } | { ok: false; reason: "unsupported" | "server-disabled" | "denied" | "error" };
 
 /** Register the SW, request permission, subscribe, and sync to the backend. */
 export async function enablePush(repoIds: number[], threshold: number): Promise<EnableResult> {

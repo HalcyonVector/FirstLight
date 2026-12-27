@@ -23,7 +23,13 @@ const NAV = [
   { href: "/", label: "Dashboard", short: "Home", icon: "home" },
   { href: "/this-week", label: "This Week", short: "Week", icon: "week" },
   { href: "/trends", label: "Trends", short: "Trends", icon: "trends", also: ["/radar"] },
-  { href: "/repositories", label: "Repos", short: "Repos", icon: "repos", also: ["/languages", "/repos/", "/compare"] },
+  {
+    href: "/repositories",
+    label: "Repos",
+    short: "Repos",
+    icon: "repos",
+    also: ["/languages", "/repos/", "/compare"],
+  },
   { href: "/breakouts", label: "Breakouts", short: "Calls", icon: "breakouts" },
   { href: "/for-you", label: "For You", short: "For you", icon: "you", also: ["/watchlist"] },
 ];
@@ -74,11 +80,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     window.addEventListener("gti-toggle-theme", toggleTheme);
     return () => window.removeEventListener("gti-toggle-theme", toggleTheme);
+    // toggleTheme only calls stable setters, so subscribing once is enough
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const dateLine = new Date()
-    .toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" })
-    ;
+  const dateLine = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
   const isActive = (n: (typeof NAV)[number]) =>
     n.href === "/"
@@ -118,11 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button className="themebtn" onClick={toggleTheme} aria-label="Toggle color theme">
                 {theme === "dusk" ? "◐ Night" : "◑ Day"}
               </button>
-              <button
-                className="kbd"
-                onClick={() => setCmdOpen(true)}
-                aria-label="Open search"
-              >
+              <button className="kbd" onClick={() => setCmdOpen(true)} aria-label="Open search">
                 Search <span suppressHydrationWarning>{shortcut}</span>
               </button>
             </div>

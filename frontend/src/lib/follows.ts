@@ -14,8 +14,12 @@ export function readFollows(): Follows {
   try {
     const raw = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as Partial<Follows> | null;
     return {
-      categories: Array.isArray(raw?.categories) ? raw!.categories.filter((c) => typeof c === "string") : [],
-      languages: Array.isArray(raw?.languages) ? raw!.languages.filter((l) => typeof l === "string") : [],
+      categories: Array.isArray(raw?.categories)
+        ? raw!.categories.filter((c) => typeof c === "string")
+        : [],
+      languages: Array.isArray(raw?.languages)
+        ? raw!.languages.filter((l) => typeof l === "string")
+        : [],
     };
   } catch {
     return EMPTY;

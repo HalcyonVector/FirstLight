@@ -15,8 +15,16 @@ export function ForYouClient() {
   const { items: watched } = useWatchlist();
   const watchedIds = watched.map((w) => w.id);
 
-  const { data: trends } = useQuery({ queryKey: ["trends", "7d"], queryFn: () => getTrends("7d"), staleTime: 10 * 60_000 });
-  const { data: langs } = useQuery({ queryKey: ["languages"], queryFn: getLanguages, staleTime: 10 * 60_000 });
+  const { data: trends } = useQuery({
+    queryKey: ["trends", "7d"],
+    queryFn: () => getTrends("7d"),
+    staleTime: 10 * 60_000,
+  });
+  const { data: langs } = useQuery({
+    queryKey: ["languages"],
+    queryFn: getLanguages,
+    staleTime: 10 * 60_000,
+  });
   const { data: rel } = useQuery({
     queryKey: ["releases", watchedIds.join(",")],
     queryFn: () => getReleases(watchedIds, 30),
@@ -41,7 +49,9 @@ export function ForYouClient() {
 
   const categories = (trends?.categories ?? []).map((c) => c.category);
   const catName = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
-  const topLangs = [...(langs?.languages ?? [])].sort((a, b) => b.repo_count - a.repo_count).slice(0, 12);
+  const topLangs = [...(langs?.languages ?? [])]
+    .sort((a, b) => b.repo_count - a.repo_count)
+    .slice(0, 12);
   const nothingYet = !watched.length && !follows.categories.length && !follows.languages.length;
 
   return (
@@ -83,7 +93,10 @@ export function ForYouClient() {
       {watched.length > 0 && (
         <>
           <div className="rulehead">
-            Watching <Link className="meta" href="/watchlist">manage watchlist →</Link>
+            Watching{" "}
+            <Link className="meta" href="/watchlist">
+              manage watchlist →
+            </Link>
           </div>
           <div className="panelrow">
             <div>
@@ -141,20 +154,37 @@ export function ForYouClient() {
 
       <div className="foot">
         <div className="fb">For You</div>
-        <div className="fm">Follows and watchlist stay on this device · export them from the watchlist</div>
+        <div className="fm">
+          Follows and watchlist stay on this device · export them from the watchlist
+        </div>
       </div>
     </div>
   );
 }
 
-function Feed({ title, href, repos, loading }: { title: string; href: string; repos?: RepoCard[]; loading?: boolean }) {
+function Feed({
+  title,
+  href,
+  repos,
+  loading,
+}: {
+  title: string;
+  href: string;
+  repos?: RepoCard[];
+  loading?: boolean;
+}) {
   return (
     <>
       <div className="rulehead">
-        {title} <Link className="meta" href={href}>see all →</Link>
+        {title}{" "}
+        <Link className="meta" href={href}>
+          see all →
+        </Link>
       </div>
       {loading
-        ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="skel" style={{ height: 50, marginBottom: 8 }} />)
+        ? Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="skel" style={{ height: 50, marginBottom: 8 }} />
+          ))
         : (repos ?? []).map((r) => (
             <Link key={r.id} className="lentry" href={`/repos/${r.id}`}>
               <div className="rk" style={{ fontSize: 15 }}>

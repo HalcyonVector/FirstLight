@@ -5,7 +5,10 @@ import { formatStat } from "./utils";
 const MILESTONES = [100, 500, 1_000, 2_500, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000];
 
 /** Mark each release on the day it was published (skipping releases outside the range). */
-export function releaseMarkers(daily: Pick<DailyMetric, "date">[], releases: Release[]): ChartMarker[] {
+export function releaseMarkers(
+  daily: Pick<DailyMetric, "date">[],
+  releases: Release[],
+): ChartMarker[] {
   if (daily.length < 2) return [];
   const first = daily[0].date.slice(0, 10);
   const out: ChartMarker[] = [];
@@ -52,7 +55,8 @@ export function causeStats(c: SpikeCause): string {
 export function spikeCauseLine(s: StarSpike): string {
   for (const kind of ["hn", "lobsters", "bluesky"] as const) {
     const c = s.causes.find((x) => x.kind === kind);
-    if (c) return `${CAUSE_LABEL[kind]} · ${formatStat(c.points ?? 0)} ${kind === "bluesky" ? "likes" : "points"}`;
+    if (c)
+      return `${CAUSE_LABEL[kind]} · ${formatStat(c.points ?? 0)} ${kind === "bluesky" ? "likes" : "points"}`;
   }
   const rel = s.causes.find((c) => c.kind === "release");
   if (rel) return `Released ${rel.title}`;
@@ -60,11 +64,15 @@ export function spikeCauseLine(s: StarSpike): string {
 }
 
 /** Mark each star spike on its day, labelled with its cause when one was found. */
-export function spikeMarkers(daily: Pick<DailyMetric, "date">[], spikes: StarSpike[]): ChartMarker[] {
+export function spikeMarkers(
+  daily: Pick<DailyMetric, "date">[],
+  spikes: StarSpike[],
+): ChartMarker[] {
   const out: ChartMarker[] = [];
   for (const s of spikes) {
     const index = daily.findIndex((d) => d.date.slice(0, 10) === s.date.slice(0, 10));
-    if (index >= 0) out.push({ index, label: `+${formatStat(s.gain)} ★ · ${spikeCauseLine(s)}`, kind: "spike" });
+    if (index >= 0)
+      out.push({ index, label: `+${formatStat(s.gain)} ★ · ${spikeCauseLine(s)}`, kind: "spike" });
   }
   return out;
 }

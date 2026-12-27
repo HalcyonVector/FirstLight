@@ -50,8 +50,7 @@ async def search(
         ORDER BY rank DESC, r.momentum_score DESC
         LIMIT :limit
         """),
-        {"q": q_clean, "q_like": f"%{q_clean}%", "q_lower": q_clean.lower(), "limit": limit,
-         "language": language},
+        {"q": q_clean, "q_like": f"%{q_clean}%", "q_lower": q_clean.lower(), "limit": limit, "language": language},
     )
     repo_rows = repos_result.fetchall()
 

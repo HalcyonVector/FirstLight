@@ -22,7 +22,9 @@ export function firstResultBy(data: CallsResponse | undefined): string | null {
     .map((c) => c.called_on)
     .sort()[0];
   if (!first || !data) return null;
-  return shortDate(new Date(new Date(first).getTime() + data.record.window_days * DAY).toISOString().slice(0, 10));
+  return shortDate(
+    new Date(new Date(first).getTime() + data.record.window_days * DAY).toISOString().slice(0, 10),
+  );
 }
 
 /** What FirstLight is, shown with today's data: the question, the star map, and the four-step method. */
@@ -66,14 +68,18 @@ export function Opening({
   return (
     <>
       <section className="opening">
-        <div className="openinggrid" style={{ ["--horizon" as string]: `${(horizon * 100).toFixed(2)}%` }}>
+        <div
+          className="openinggrid"
+          style={{ ["--horizon" as string]: `${(horizon * 100).toFixed(2)}%` }}
+        >
           <div className="openingtext">
             <h1>Which GitHub projects are about to break out?</h1>
             <div className="openingbody">
               <p>
-                FirstLight measures {sky.total ? total : "thousands of"} repositories every six hours, finds small ones
-                growing much faster than they usually do, and calls them before they reach the weekly top{" "}
-                {rec?.hit_rank ?? 100}. Every call is dated, and scored in public.
+                FirstLight measures {sky.total ? total : "thousands of"} repositories every six
+                hours, finds small ones growing much faster than they usually do, and calls them
+                before they reach the weekly top {rec?.hit_rank ?? 100}. Every call is dated, and
+                scored in public.
               </p>
               <div className="openingacts">
                 <Link className="btnmain" href="/breakouts">
@@ -92,24 +98,41 @@ export function Opening({
       <section className="method" aria-label="How FirstLight works">
         <Link href="/repositories">
           <h2>Measure</h2>
-          <p>Stars, forks, commits and releases, every six hours. Growth counts, size doesn&apos;t.</p>
+          <p>
+            Stars, forks, commits and releases, every six hours. Growth counts, size doesn&apos;t.
+          </p>
           <strong>{sky.total ? `${total} repositories tracked` : "Collecting"}</strong>
         </Link>
         <Link href={newest ? `/repos/${newest.id}` : "/breakouts"}>
           <h2>Call</h2>
           <p>A small, young repo speeds up to at least 2.5 times its own weekly pace.</p>
-          <strong>{newest ? `${shortName(newest.full_name)} at ${newest.accel.toFixed(1)}× its pace` : "No open calls"}</strong>
+          <strong>
+            {newest
+              ? `${shortName(newest.full_name)} at ${newest.accel.toFixed(1)}× its pace`
+              : "No open calls"}
+          </strong>
         </Link>
         <Link href={spike ? `/repos/${spike.id}` : "/this-week"}>
           <h2>Explain</h2>
           <p>Match each jump to a release or a post on Hacker News, Lobsters or Bluesky.</p>
-          <strong>{spike ? `${spike.name} +${formatStat(spike.gain)}: ${spikeCauseLine(spike)}` : "No explained jumps this week"}</strong>
+          <strong>
+            {spike
+              ? `${spike.name} +${formatStat(spike.gain)}: ${spikeCauseLine(spike)}`
+              : "No explained jumps this week"}
+          </strong>
         </Link>
         <Link href="/breakouts">
           <h2>Score</h2>
-          <p>Within {rec?.window_days ?? 30} days the repo either makes the weekly top {rec?.hit_rank ?? 100} or it counts as a miss.</p>
+          <p>
+            Within {rec?.window_days ?? 30} days the repo either makes the weekly top{" "}
+            {rec?.hit_rank ?? 100} or it counts as a miss.
+          </p>
           <strong>
-            {done ? `${rec!.hits} of ${done} came true` : due ? `First results by ${due}` : "Nothing to score yet"}
+            {done
+              ? `${rec!.hits} of ${done} came true`
+              : due
+                ? `First results by ${due}`
+                : "Nothing to score yet"}
           </strong>
         </Link>
       </section>

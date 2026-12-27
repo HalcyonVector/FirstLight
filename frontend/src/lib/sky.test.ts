@@ -9,7 +9,13 @@ const points: SkyPoint[] = [
   { id: 4, full_name: "d/cutoff", stars: 20000, gain: 870 },
 ];
 const call: SkyCall = {
-  id: 9, full_name: "e/small-one", stars: 684, gain: 96, called_on: "2026-12-08", starsAtCall: 633, gainAtCall: 182,
+  id: 9,
+  full_name: "e/small-one",
+  stars: 684,
+  gain: 96,
+  called_on: "2026-12-08",
+  starsAtCall: 633,
+  gainAtCall: 182,
 };
 
 describe("layoutSky", () => {

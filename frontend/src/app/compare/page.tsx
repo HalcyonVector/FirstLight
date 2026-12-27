@@ -6,7 +6,13 @@ export const metadata: Metadata = { title: "Compare" };
 
 export default function ComparePage() {
   return (
-    <Suspense fallback={<div className="note" style={{ marginTop: 40 }}>Loading compare…</div>}>
+    <Suspense
+      fallback={
+        <div className="note" style={{ marginTop: 40 }}>
+          Loading compare…
+        </div>
+      }
+    >
       <CompareClient />
     </Suspense>
   );

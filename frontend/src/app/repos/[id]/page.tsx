@@ -10,7 +10,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const repo = await getRepository(Number(id));
     return {
       title: repo.full_name,
-      description: repo.description ?? `Momentum, star growth and AI analysis for ${repo.full_name}.`,
+      description:
+        repo.description ?? `Momentum, star growth and AI analysis for ${repo.full_name}.`,
     };
   } catch {
     return { title: "Repository" };

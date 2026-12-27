@@ -36,17 +36,22 @@ async def get_trends(
     categories = []
     for row in result.fetchall():
         d = dict(row._mapping)
-        categories.append({
-            "category": {
-                "id": d["id"], "name": d["name"], "slug": d["slug"],
-                "icon": d["icon"], "color_hex": d["color_hex"],
-            },
-            "momentum_score": float(d.get("momentum_score") or 0),
-            "stars_gained_week": d.get("stars_gained_week") or 0,
-            "repo_count": d.get("repo_count") or 0,
-            "radar_status": d.get("radar_status") or "stable",
-            "top_repos": [],
-        })
+        categories.append(
+            {
+                "category": {
+                    "id": d["id"],
+                    "name": d["name"],
+                    "slug": d["slug"],
+                    "icon": d["icon"],
+                    "color_hex": d["color_hex"],
+                },
+                "momentum_score": float(d.get("momentum_score") or 0),
+                "stars_gained_week": d.get("stars_gained_week") or 0,
+                "repo_count": d.get("repo_count") or 0,
+                "radar_status": d.get("radar_status") or "stable",
+                "top_repos": [],
+            }
+        )
 
     response = {"categories": categories, "period": period}
     await cache_set(cache_key, response, settings.CACHE_TTL_TRENDS)
@@ -85,8 +90,11 @@ async def get_radar(db: AsyncSession = Depends(get_db)):
         prev = float(d.get("prev_momentum_score") or 0)
         item = {
             "category": {
-                "id": d["id"], "name": d["name"], "slug": d["slug"],
-                "icon": d["icon"], "color_hex": d["color_hex"],
+                "id": d["id"],
+                "name": d["name"],
+                "slug": d["slug"],
+                "icon": d["icon"],
+                "color_hex": d["color_hex"],
             },
             "momentum_score": score,
             "change_vs_last_week": round(score - prev, 2),

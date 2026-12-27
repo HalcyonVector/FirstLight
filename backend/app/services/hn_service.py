@@ -4,7 +4,7 @@ Used to explain star spikes: a Show HN or front-page link usually precedes one.
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 
@@ -33,12 +33,14 @@ async def stories_between(client: httpx.AsyncClient, query: str, start: datetime
         return []
     out = []
     for h in hits:
-        out.append({
-            "id": h.get("objectID"),
-            "title": h.get("title") or "",
-            "url": h.get("url") or "",
-            "points": int(h.get("points") or 0),
-            "comments": int(h.get("num_comments") or 0),
-            "at": datetime.fromtimestamp(int(h.get("created_at_i") or 0), tz=timezone.utc).isoformat(),
-        })
+        out.append(
+            {
+                "id": h.get("objectID"),
+                "title": h.get("title") or "",
+                "url": h.get("url") or "",
+                "points": int(h.get("points") or 0),
+                "comments": int(h.get("num_comments") or 0),
+                "at": datetime.fromtimestamp(int(h.get("created_at_i") or 0), tz=UTC).isoformat(),
+            }
+        )
     return sorted(out, key=lambda s: -s["points"])

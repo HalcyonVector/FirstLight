@@ -47,7 +47,8 @@ export function StarsRadar() {
   return (
     <>
       <div className="rulehead">
-        From your GitHub stars <span className="meta">public stars only · results kept for a few hours, no account</span>
+        From your GitHub stars{" "}
+        <span className="meta">public stars only · results kept for a few hours, no account</span>
       </div>
       <form className="askbox ghbox" onSubmit={submit}>
         <span className="ico" aria-hidden>
@@ -78,8 +79,8 @@ export function StarsRadar() {
                 : you lean towards <b>{data.topics.slice(0, 4).join(", ")}</b>
               </>
             )}
-            {data.languages.length > 0 && <> in {data.languages.join(", ")}</>}. Rising repos you haven&apos;t
-            starred yet:
+            {data.languages.length > 0 && <> in {data.languages.join(", ")}</>}. Rising repos you
+            haven&apos;t starred yet:
           </p>
           {data.repos.length ? (
             data.repos.map((r) => (
@@ -91,7 +92,9 @@ export function StarsRadar() {
                     {r.language && <span className="lang">{r.language}</span>}
                   </div>
                   <div className="ds">
-                    {r.like ? `Like ${r.like}, which you starred` : `Shares ${r.shared_topics.join(", ") || r.language}`}
+                    {r.like
+                      ? `Like ${r.like}, which you starred`
+                      : `Shares ${r.shared_topics.join(", ") || r.language}`}
                     {r.like && r.shared_topics.length > 0 && ` · ${r.shared_topics.join(", ")}`}
                   </div>
                 </div>
@@ -116,7 +119,8 @@ export function StarsRadar() {
             ))
           ) : (
             <div className="note">
-              Nothing tracked matches those stars yet. Starred repos with topics give the best matches.
+              Nothing tracked matches those stars yet. Starred repos with topics give the best
+              matches.
             </div>
           )}
         </>

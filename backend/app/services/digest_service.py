@@ -4,7 +4,7 @@ and the This Week page (/api/v1/digest), so both always show the same thing.
 Also the breakout-call track record.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -93,7 +93,7 @@ def signal(m) -> bool:
 
 async def fetch_digest(session: AsyncSession) -> tuple[list, list, list]:
     """(breakouts, movers, shipped) as SQLAlchemy rows."""
-    cutoff = datetime.now(timezone.utc) - timedelta(days=settings.BREAKOUT_MAX_AGE_DAYS)
+    cutoff = datetime.now(UTC) - timedelta(days=settings.BREAKOUT_MAX_AGE_DAYS)
     movers = (await session.execute(text(MOVERS_SQL), {"n": settings.DIGEST_TOP_N})).fetchall()
     breakouts = (
         await session.execute(
@@ -126,7 +126,7 @@ async def fetch_week_signals(session: AsyncSession) -> dict:
     For the weekly email and This Week page: calls that resolved in the last 7
     days (came true, or ran out of time) and the week's biggest explained spikes.
     """
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     out: dict = {"resolved": [], "spikes": []}
     try:
         rows = (
@@ -147,10 +147,17 @@ async def fetch_week_signals(session: AsyncSession) -> dict:
             )
         ).fetchall()
         out["resolved"] = [
-            {"id": r.id, "full_name": r.full_name, "called_on": r.called_on, "stars_at_call": r.stars_at_call,
-             "status": "hit" if r.hit_on else "miss", "hit_on": r.hit_on, "best_rank": r.best_rank,
-             "lead_days": (r.hit_on - r.called_on).days if r.hit_on else None,
-             "prob": float(r.prob) if r.prob is not None else None}
+            {
+                "id": r.id,
+                "full_name": r.full_name,
+                "called_on": r.called_on,
+                "stars_at_call": r.stars_at_call,
+                "status": "hit" if r.hit_on else "miss",
+                "hit_on": r.hit_on,
+                "best_rank": r.best_rank,
+                "lead_days": (r.hit_on - r.called_on).days if r.hit_on else None,
+                "prob": float(r.prob) if r.prob is not None else None,
+            }
             for r in rows
         ]
         spikes = (
@@ -192,7 +199,7 @@ async def call_record(session: AsyncSession) -> dict:
             )
         )
     ).fetchall()
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     calls, hits, misses, leads = [], 0, 0, []
     scored: list[tuple[float, int]] = []  # (odds, came true) for resolved calls that had odds
     for r in rows:
@@ -207,24 +214,26 @@ async def call_record(session: AsyncSession) -> dict:
             status = "open"
         if status != "open" and r.prob is not None:
             scored.append((float(r.prob), int(status == "hit")))
-        calls.append({
-            "id": r.id,
-            "full_name": r.full_name,
-            "description": r.description,
-            "language": r.language,
-            "called_on": r.called_on,
-            "stars_at_call": r.stars_at_call,
-            "gain7_at_call": r.gain7_at_call,
-            "accel": float(r.accel),
-            "latest_stars": int(r.latest_stars or 0),
-            "stars_gained_week": int(r.stars_gained_week or 0),
-            "momentum_score": float(r.momentum_score or 0),
-            "status": status,
-            "hit_on": r.hit_on,
-            "best_rank": r.best_rank,
-            "lead_days": (r.hit_on - r.called_on).days if r.hit_on else None,
-            "prob": float(r.prob) if r.prob is not None else None,
-        })
+        calls.append(
+            {
+                "id": r.id,
+                "full_name": r.full_name,
+                "description": r.description,
+                "language": r.language,
+                "called_on": r.called_on,
+                "stars_at_call": r.stars_at_call,
+                "gain7_at_call": r.gain7_at_call,
+                "accel": float(r.accel),
+                "latest_stars": int(r.latest_stars or 0),
+                "stars_gained_week": int(r.stars_gained_week or 0),
+                "momentum_score": float(r.momentum_score or 0),
+                "status": status,
+                "hit_on": r.hit_on,
+                "best_rank": r.best_rank,
+                "lead_days": (r.hit_on - r.called_on).days if r.hit_on else None,
+                "prob": float(r.prob) if r.prob is not None else None,
+            }
+        )
     resolved = hits + misses
     return {
         "calls": calls,

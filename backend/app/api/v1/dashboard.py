@@ -1,7 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import select, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.cache import cache_get, cache_set
@@ -82,20 +82,22 @@ async def get_dashboard(db: AsyncSession = Depends(get_db)):
             {"cid": cat_data["id"]},
         )
         top_repos = [dict(r._mapping) for r in repos_result.fetchall()]
-        trending_categories.append({
-            "category": {
-                "id": cat_data["id"],
-                "name": cat_data["name"],
-                "slug": cat_data["slug"],
-                "icon": cat_data["icon"],
-                "color_hex": cat_data["color_hex"],
-            },
-            "momentum_score": float(cat_data.get("momentum_score") or 0),
-            "stars_gained_week": cat_data.get("stars_gained_week") or 0,
-            "repo_count": cat_data.get("repo_count") or 0,
-            "radar_status": cat_data.get("radar_status") or "stable",
-            "top_repos": _format_repo_list(top_repos),
-        })
+        trending_categories.append(
+            {
+                "category": {
+                    "id": cat_data["id"],
+                    "name": cat_data["name"],
+                    "slug": cat_data["slug"],
+                    "icon": cat_data["icon"],
+                    "color_hex": cat_data["color_hex"],
+                },
+                "momentum_score": float(cat_data.get("momentum_score") or 0),
+                "stars_gained_week": cat_data.get("stars_gained_week") or 0,
+                "repo_count": cat_data.get("repo_count") or 0,
+                "radar_status": cat_data.get("radar_status") or "stable",
+                "top_repos": _format_repo_list(top_repos),
+            }
+        )
 
     # AI ecosystem
     ai_result = await db.execute(
@@ -135,9 +137,7 @@ async def get_dashboard(db: AsyncSession = Depends(get_db)):
 
     # Data freshness — how much real history we've actually accumulated.
     fresh = (
-        await db.execute(
-            text("SELECT MIN(date) AS since, COUNT(DISTINCT date) AS days FROM daily_metrics")
-        )
+        await db.execute(text("SELECT MIN(date) AS since, COUNT(DISTINCT date) AS days FROM daily_metrics"))
     ).fetchone()
     data_since = fresh._mapping["since"] if fresh else None
     snapshot_days = int(fresh._mapping["days"] or 0) if fresh else 0
@@ -148,7 +148,7 @@ async def get_dashboard(db: AsyncSession = Depends(get_db)):
         "trending_categories": trending_categories,
         "ai_ecosystem": ai_ecosystem,
         "new_entrants": new_entrants,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "data_since": data_since.isoformat() if data_since else None,
         "snapshot_days": snapshot_days,
     }
@@ -211,9 +211,6 @@ async def _attach_verdicts(db: AsyncSession, rows: list[dict]) -> None:
         ),
         {"ids": ids},
     )
-    vmap = {
-        m["subject_id"]: (m["verdict"] or m["summary"])
-        for m in (row._mapping for row in res.fetchall())
-    }
+    vmap = {m["subject_id"]: (m["verdict"] or m["summary"]) for m in (row._mapping for row in res.fetchall())}
     for r in rows:
         r["verdict"] = vmap.get(r["id"])
