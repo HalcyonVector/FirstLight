@@ -29,6 +29,9 @@ interface Props {
   spikes: ExplainedSpike[] | null;
 }
 
+// Ten rows end level with the two lists beside them.
+const HOTTEST_SHOWN = 10;
+
 export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard"],
@@ -50,8 +53,8 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
   const tier2 = ranked.slice(1, 4);
   const cats = data?.trending_categories ?? [];
   const aiEco = data?.ai_ecosystem ?? [];
-  const sparks = useSparklines([...today.slice(0, 8), ...tier2].map((r) => r.id));
-  const checks = useStarChecks([...today.slice(0, 8), ...tier2].map((r) => r.id));
+  const sparks = useSparklines([...today.slice(0, HOTTEST_SHOWN), ...tier2].map((r) => r.id));
+  const checks = useStarChecks([...today.slice(0, HOTTEST_SHOWN), ...tier2].map((r) => r.id));
 
   return (
     <div>
@@ -68,8 +71,8 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
                   <div className="rulehead">
                     Hottest today <span className="meta">arrows compare with yesterday</span>
                   </div>
-                  <Clip count={Math.min(today.length, 8)} limit={5} label="today">
-                    {today.slice(0, 8).map((r, i) => (
+                  <Clip count={Math.min(today.length, HOTTEST_SHOWN)} limit={5} label="today">
+                    {today.slice(0, HOTTEST_SHOWN).map((r, i) => (
                       <LeaderEntry
                         key={r.id}
                         rank={i + 1}
