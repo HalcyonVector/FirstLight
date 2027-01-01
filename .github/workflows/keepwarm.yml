@@ -1,20 +1,38 @@
 name: keep-warm
 
-# Pings the Render free API so it doesn't spin down after 15 min idle (which causes
-# a ~50s cold start on the next visitor). Best-effort — GitHub's scheduler can be
-# delayed a few minutes, but this keeps it warm most of the time. Free on public repos.
+# Backup for the cron-job.org ping: keeps the Render free API awake and opens an
+# issue when it stays down. See .github/scripts/keep_awake.sh.
+#
+# One long job instead of "every 10 minutes": GitHub drops most runs of a
+# frequent schedule, but does start infrequent ones, if late. Each run pings for
+# 5.5 hours, and the next one waits for it, so a late start leaves little or no gap.
+# One always-on service uses at most 744 of Render's 750 free hours a month.
 on:
   schedule:
-    - cron: "*/10 * * * *"   # every 10 minutes
+    - cron: "0 0 * * *"
+    - cron: "0 5 * * *"
+    - cron: "0 10 * * *"
+    - cron: "0 15 * * *"
+    - cron: "0 20 * * *"
   workflow_dispatch:
 
-permissions: {}
+concurrency:
+  group: keep-warm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 345
     steps:
-      - name: Ping health endpoint
-        run: |
-          curl -fsS --max-time 70 \
-            "${{ vars.RENDER_HEALTH_URL || 'https://gti-api-m8uj.onrender.com/health' }}" || true
+      - uses: actions/checkout@v4
+      - name: Ping the API and report outages
+        env:
+          HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || 'https://gti-api-m8uj.onrender.com/health' }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash .github/scripts/keep_awake.sh
