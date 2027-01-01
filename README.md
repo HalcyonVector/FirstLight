@@ -8,7 +8,7 @@ Built with Next.js, React and FastAPI on PostgreSQL and Redis, fed by the GitHub
 
 **Live demo:** [firstlight-oss.vercel.app](https://firstlight-oss.vercel.app)
 
-![Front page: the question FirstLight answers beside a map of the week's 100 fastest-growing repositories, with open breakout calls below the line they have to cross](docs/screenshots/overview.png)
+![Front page: the question FirstLight answers beside its 20 newest breakout calls, one row each, with a square for every day sized by the stars that day brought](docs/screenshots/overview.png)
 
 ![Breakout calls: each open call on the star map, with a trail from the day it was called, above the dated list of predictions](docs/screenshots/breakouts.png)
 
@@ -41,14 +41,15 @@ Real problems found while building and running this, and what changed:
 
 ### Front Page
 
-- **The star map:** the week's 100 fastest-growing repositories plotted by total stars and stars gained this week, both on log scales. The horizon is the weekly gain needed to make that list. Open breakout calls sit below it with a trail from the day they were called, and repositories gaining stars without forks are drawn as rings.
+- **The calls as squares:** the 20 newest breakout calls, one row each, with a square for each of the last 30 days. A square's area follows the stars gained that day. It is ochre before the call, black after it, and red once the call has come true. Days that were not measured stay empty.
 - **The method in four steps:** measure, call, explain and score, each with a live example from the latest refresh.
 - **Lead story:** the week's biggest mover with its star curve (releases and star spikes marked), the AI analysis and the cause of its latest spike.
-- **Hottest Today** with 7-day sparklines and rank movement since yesterday, runner-up stories, open breakout calls, what shipped, why they jumped, the category grid and the AI ecosystem feed.
+- **Hottest today** with squares sized by today's stars, 7-day sparklines and rank movement since yesterday, runner-up stories, open breakout calls, what shipped, why they jumped, the topics sized by the stars they gained this week and the AI ecosystem feed.
 - **Ask the data:** plain-English questions ("fastest-growing Rust databases", "new AI agents under 2k stars") become a validated filter. A small model reads the question, with a keyword parser as fallback and a daily cap; the model never writes SQL.
 
 ### Breakout Calls
 
+- **The star map:** the week's 100 fastest-growing repositories plotted by total stars and stars gained this week, both on log scales. The line across it is the weekly gain needed to make that list. Open calls sit below it with a trail from the day they were called, and repositories gaining stars without forks are drawn as rings.
 - Each refresh flags small repositories (under 5k stars, under a year old) whose stars this week run at least 2.5x their own weekly average. Each one becomes a dated call, at most 10 a week.
 - A call comes true if the repository reaches the weekly top 100 within 30 days. Hits, misses, the hit rate and how many days early each call came are public, and the star map shows how far every open call still has to climb.
 - **Odds:** a small logistic model, retrained daily on every banked breakout, gives each call its odds and picks the likeliest, once its backtest clears the trust gate. The Breakouts page publishes the backtest and, as calls resolve, a live calibration chart.
@@ -85,7 +86,7 @@ Real problems found while building and running this, and what changed:
 
 ### Look and Feel
 
-- A pre-dawn design with a deep blue Night theme and a pale morning Day theme, one ember accent for what is about to rise, a bottom tab bar on phones and share images for repositories and categories.
+- One soft butter yellow design with brown-black ink, pale where people read and stronger behind titles. Squares are the recurring mark, a bottom tab bar serves phones, and repositories and categories have share images.
 
 ---
 
@@ -249,8 +250,8 @@ How a breakout call is made and scored:
 ## Testing
 
 ```bash
-cd backend && python -m pytest -q      # 78 tests
-cd frontend && npm test                # 25 tests
+cd backend && python -m pytest -q      # 80 tests
+cd frontend && npm test                # 33 tests
 ```
 
 **Backend (pytest):** the momentum algorithm, GitHub response parsing and AI output coercion; spike detection (a jump against the repository's own baseline, neighbouring days merged, steady repositories ignored); Hacker News, Lobsters and Bluesky matching, including the arXiv homepage case and `foo/bar` never matching `foo/barista`; the logistic model learning a planted signal, refusing thin history and falling back to the average on noise; calibration bins and Brier scores; hype curves and their per-category summary; the star check verdicts built from live numbers; the stars radar; question parsing for Ask; the health check; and the lifetime star series.
