@@ -73,23 +73,56 @@ export function LeaderEntry({
   );
 }
 
-/** A topic as a square whose area follows the stars it gained this week. */
-export function CategoryCard({ c, share }: { c: CategoryMomentum; share: number }) {
+/** One topic: a block whose area follows the stars it gained this week. On phones, a square and a row. */
+function TopicBlock({ c, most }: { c: CategoryMomentum; most: number }) {
+  const stars = c.stars_gained_week ?? 0;
+  const status = c.radar_status ?? "stable";
   return (
     <Link
-      className={`cat ${c.radar_status ?? "stable"}`}
+      className={`topic ${status}`}
       href={`/trends/${c.category.slug}`}
-      style={{ ["--s" as string]: share.toFixed(3) }}
+      style={{
+        flexGrow: Math.max(stars, 1),
+        ["--s" as string]: Math.sqrt(stars / most).toFixed(3),
+      }}
     >
       <i className="sizesquare" />
-      <span className="cn">{c.category.name}</span>
-      <span>
-        {c.stars_gained_week ? `${formatDelta(c.stars_gained_week)} stars` : "no weekly count yet"}
-      </span>
-      <span>{formatCount(c.repo_count)} repos</span>
-      <span>
-        momentum {Math.round(c.momentum_score)}, {c.radar_status ?? "stable"}
+      <span className="topicname">{c.category.name}</span>
+      <span className="topicstars">{stars ? formatDelta(stars) : "no count yet"}</span>
+      <span className="topicmeta">
+        {formatCount(c.repo_count)} repos, momentum {Math.round(c.momentum_score)}, {status}
       </span>
     </Link>
+  );
+}
+
+/** Where the week's stars went: two columns of two big topics, then the rest stacked. */
+export function TopicBlocks({ topics }: { topics: CategoryMomentum[] }) {
+  const ranked = [...topics].sort(
+    (a, b) => (b.stars_gained_week ?? 0) - (a.stars_gained_week ?? 0),
+  );
+  const most = Math.max(1, ranked[0]?.stars_gained_week ?? 0);
+  const columns = [ranked.slice(0, 2), ranked.slice(2, 4), ranked.slice(4)].filter((c) => c.length);
+  return (
+    <>
+      <div className="topics">
+        {columns.map((column) => (
+          <div
+            key={column[0].category.id}
+            style={{
+              flexGrow: column.reduce((sum, c) => sum + Math.max(c.stars_gained_week ?? 0, 1), 0),
+            }}
+          >
+            {column.map((c) => (
+              <TopicBlock key={c.category.id} c={c} most={most} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="topickey">
+        <span className="rising">Rising</span> <span className="stable">Stable</span>{" "}
+        <span className="declining">Declining</span> Momentum runs from 0 to 100.
+      </p>
+    </>
   );
 }

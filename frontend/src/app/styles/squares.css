@@ -210,43 +210,131 @@
   overflow-wrap: anywhere;
 }
 
-/* Topics, biggest gain first, standing on one line */
-.catgrid {
-  --full: 148px;
+/* Topics as one solid block, divided by the stars each gained */
+.topics {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 30px 20px;
+  gap: 4px;
+  height: 500px;
   margin-top: 24px;
 }
-.cat {
-  width: max(108px, calc(var(--s) * var(--full)));
-  font-size: 13.5px;
-  line-height: 1.4;
+.topics > div {
+  flex-basis: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.topic {
+  flex-basis: 0;
+  min-height: 60px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: space-between;
+  gap: 0 12px;
+  padding: 18px 20px;
+  background: var(--before);
+  color: #1d1604;
+}
+.topic .sizesquare {
+  display: none;
+}
+.topic.rising {
+  background: #bf3a12;
+  color: #fffbee;
+}
+.topic.declining {
+  background: var(--called);
+  color: #fffbee;
+}
+.topicname {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.topicstars {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+.topicmeta {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+.topics > div:nth-child(3) .topic {
+  padding: 9px 14px;
+}
+.topics > div:nth-child(3) .topicname,
+.topics > div:nth-child(3) .topicstars {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.topics > div:nth-child(3) .topicmeta {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.topic:hover .topicname {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.topickey {
+  margin-top: 12px;
+  font-size: 14px;
   color: var(--dim);
 }
-.cat span {
-  display: block;
+.topickey span {
+  margin-right: 14px;
 }
-.cat .cn {
-  margin-top: 10px;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--fg);
-}
-.cat .sizesquare {
+.topickey span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 7px;
   background: var(--before);
 }
-.cat.rising .sizesquare {
-  background: var(--hit);
+.topickey .rising::before {
+  background: #bf3a12;
 }
-.cat.declining .sizesquare {
+.topickey .declining::before {
   background: var(--called);
 }
-.cat:hover .cn {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (max-width: 860px) {
+  .topics,
+  .topics > div {
+    display: block;
+    height: auto;
+  }
+  .topics .topic,
+  .topics > div:nth-child(3) .topic {
+    --full: 48px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule);
+    background: none;
+    color: var(--fg);
+  }
+  .topic .sizesquare {
+    display: block;
+    grid-row: 1 / 3;
+    justify-self: center;
+    background: var(--before);
+  }
+  .topic.rising .sizesquare {
+    background: #bf3a12;
+  }
+  .topic.declining .sizesquare {
+    background: var(--called);
+  }
+  .topics .topicname,
+  .topics .topicstars {
+    font-size: 17px;
+  }
+  .topicmeta {
+    grid-column: 2 / -1;
+    color: var(--dim);
+  }
 }
 
 /* The record of settled calls, as a sentence */
@@ -322,13 +410,6 @@
   .method li a {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-  }
-  .catgrid {
-    --full: 96px;
-    gap: 24px 16px;
-  }
-  .cat {
-    width: calc(50% - 8px);
   }
   .today .lentry {
     --full: 34px;

@@ -20,7 +20,7 @@ import {
   UpdatedAt,
   WhyTheyJumped,
 } from "./DashboardStories";
-import { CategoryCard, LeaderEntry } from "./Leaderboard";
+import { TopicBlocks, LeaderEntry } from "./Leaderboard";
 
 interface Props {
   initialData: DashboardData | null;
@@ -48,10 +48,7 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
   const ranked = hasVelocity ? week : [...week].sort((a, b) => b.latest_stars - a.latest_stars);
   const lead = ranked[0];
   const tier2 = ranked.slice(1, 4);
-  const cats = [...(data?.trending_categories ?? [])].sort(
-    (a, b) => (b.stars_gained_week ?? 0) - (a.stars_gained_week ?? 0),
-  );
-  const mostStars = Math.max(1, cats[0]?.stars_gained_week ?? 0);
+  const cats = data?.trending_categories ?? [];
   const aiEco = data?.ai_ecosystem ?? [];
   const sparks = useSparklines([...today.slice(0, 8), ...tier2].map((r) => r.id));
   const checks = useStarChecks([...today.slice(0, 8), ...tier2].map((r) => r.id));
@@ -113,19 +110,9 @@ export function DashboardClient({ initialData, sky, calls, spikes }: Props) {
 
           <div className="rulehead">
             Where the stars went this week{" "}
-            <span className="meta">
-              bigger squares gained more stars, momentum runs from 0 to 100
-            </span>
+            <span className="meta">stars gained per topic, bigger blocks gained more</span>
           </div>
-          <Clip className="catgrid" count={cats.length} limit={6} label="categories">
-            {cats.map((c) => (
-              <CategoryCard
-                key={c.category.id}
-                c={c}
-                share={Math.sqrt((c.stars_gained_week ?? 0) / mostStars)}
-              />
-            ))}
-          </Clip>
+          <TopicBlocks topics={cats} />
 
           <div className="cols">
             <ShippedBox />
