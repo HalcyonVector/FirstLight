@@ -53,10 +53,9 @@ export function SearchClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Search every tracked repository</div>
-      <h1 className="big">
-        Find it before it <span className="ember">trends.</span>
-      </h1>
+      <header className="pagehead">
+        <h1 className="big">Search every tracked repository</h1>
+      </header>
 
       <div className="searchbox">
         <span className="ico">⌕</span>
@@ -64,7 +63,7 @@ export function SearchClient() {
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="vector database · ai agent · mcp server …"
+          placeholder="vector database"
         />
       </div>
 
@@ -114,8 +113,8 @@ export function SearchClient() {
 
       {data && debounced.trim().length >= 2 && (
         <div className="tookms">
-          {formatCount(data.total_repos)} results · took {data.took_ms}ms
-          {isFetching ? " · updating…" : ""}
+          {formatCount(data.total_repos)} results, took {data.took_ms}ms
+          {isFetching ? ", updating…" : ""}
         </div>
       )}
 

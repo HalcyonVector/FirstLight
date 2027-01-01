@@ -1,0 +1,427 @@
+/* ============================================================
+   The squares: the opening, the ink band and the topic squares
+   ============================================================ */
+/* Bands run to both edges of the window; the padding keeps their content in the page column. */
+.opening,
+.pagehead,
+.inkband {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+.opening,
+.pagehead,
+.mast {
+  background: var(--band);
+}
+.pagehead {
+  padding-block: 34px 36px;
+  margin-bottom: 26px;
+}
+.openinggrid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  gap: 48px;
+  padding-block: 26px 34px;
+}
+.opening h1 {
+  font-size: clamp(38px, 4.3vw, 58px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.opening p {
+  margin-top: 20px;
+  font-size: 17px;
+  max-width: 46ch;
+}
+.openingacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  margin-top: 22px;
+}
+.btnmain {
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 700;
+  padding: 11px 18px;
+  border-radius: 4px;
+}
+.btnmain:hover {
+  background: var(--ember);
+}
+.btnquiet {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.btnquiet:hover {
+  color: var(--ember);
+}
+
+.gridrow,
+.griddates {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 128px;
+  gap: 14px;
+  align-items: center;
+}
+.griddates {
+  height: 22px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.griddates div {
+  position: relative;
+  height: 100%;
+}
+.griddates div span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.gridname {
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gridnote {
+  font-size: 13.5px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.gridrow.hit .gridnote {
+  color: var(--fg);
+  font-weight: 600;
+}
+.gridrow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gridrow:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.gridrow:hover .gridname {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.callgrid .before {
+  fill: var(--before);
+  background: var(--before);
+}
+.callgrid .called {
+  fill: var(--called);
+  background: var(--called);
+}
+.callgrid rect.hit,
+.gridkey .hit {
+  fill: var(--hit);
+  background: var(--hit);
+}
+.gridkey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 12px 0 0 164px;
+  font-size: 13.5px;
+}
+.gridkey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.gridkey i {
+  width: 13px;
+  height: 13px;
+}
+
+/* Today's list and the reasons, on dark ink */
+.inkband {
+  background: #2a2209;
+  color: var(--fg);
+  margin-top: 30px;
+  padding-block: 4px 50px;
+}
+.inkcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 64px;
+}
+.inkband .rulehead {
+  margin-top: 44px;
+}
+.sizesquare {
+  display: block;
+  width: calc(var(--s) * var(--full));
+  height: calc(var(--s) * var(--full));
+  min-width: 3px;
+  min-height: 3px;
+  background: var(--hit);
+}
+.today .lentry {
+  --full: 46px;
+  grid-template-columns: 46px 50px minmax(0, 1fr) auto;
+}
+.today .sizesquare {
+  justify-self: center;
+}
+
+/* How a call is made */
+.method {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+  gap: 48px;
+  margin-top: 60px;
+}
+.method h2 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.method ol {
+  list-style: none;
+}
+.method li a {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) minmax(0, 250px);
+  gap: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.method h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.method li a:hover h3 {
+  color: var(--ember);
+}
+.method p {
+  color: var(--dim);
+}
+.method strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Topics, biggest gain first, standing on one line */
+.catgrid {
+  --full: 148px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 30px 20px;
+  margin-top: 24px;
+}
+.cat {
+  width: max(108px, calc(var(--s) * var(--full)));
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.cat span {
+  display: block;
+}
+.cat .cn {
+  margin-top: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fg);
+}
+.cat .sizesquare {
+  background: var(--before);
+}
+.cat.rising .sizesquare {
+  background: var(--hit);
+}
+.cat.declining .sizesquare {
+  background: var(--called);
+}
+.cat:hover .cn {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The record of settled calls, as a sentence */
+.record {
+  margin-top: 26px;
+  font-size: 22px;
+  line-height: 1.35;
+  max-width: 44ch;
+}
+
+/* The week's lead story: its chart beside its words */
+.leadstory {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: center;
+  margin-top: 64px;
+}
+.leadstory .big {
+  font-size: clamp(32px, 3.6vw, 46px);
+}
+.leadtext {
+  margin-top: 14px;
+}
+.leadwords:only-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 980px) {
+  .openinggrid,
+  .inkcols,
+  .leadstory,
+  .method {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .inkcols {
+    gap: 0;
+  }
+}
+@media (max-width: 620px) {
+  .pagehead {
+    padding-block: 22px 24px;
+  }
+  .gridrow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 12px;
+    padding: 7px 0;
+  }
+  .gridname {
+    text-align: left;
+  }
+  .gridrow svg {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .griddates {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .griddates > span {
+    display: none;
+  }
+  .griddates div span:first-child {
+    transform: none;
+  }
+  .griddates div span:last-child {
+    transform: translateX(-100%);
+  }
+  .gridkey {
+    margin-left: 0;
+  }
+  .method li a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .catgrid {
+    --full: 96px;
+    gap: 24px 16px;
+  }
+  .cat {
+    width: calc(50% - 8px);
+  }
+  .today .lentry {
+    --full: 34px;
+    grid-template-columns: 34px 46px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+}
+
+/* One header row on wide screens */
+@media (min-width: 721px) {
+  .mast {
+    border-bottom: none;
+    backdrop-filter: none;
+  }
+  .mast .wrap {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+  .tabs {
+    flex: 1;
+    border-top: none;
+    justify-content: flex-end;
+    padding: 12px 0;
+  }
+  .tabs .spring {
+    margin-left: 14px;
+  }
+  .tabs a.on::after {
+    bottom: 2px;
+    background: var(--fg);
+  }
+}
+
+/* Status words start with a capital, whatever case the data uses */
+.pill,
+.callstat,
+.stage,
+.signal,
+.chip {
+  display: inline-block;
+}
+.pill::first-letter,
+.callstat::first-letter,
+.stage::first-letter,
+.signal::first-letter,
+.chip::first-letter {
+  text-transform: uppercase;
+}
+.chip.on {
+  background: var(--fg);
+  border-color: var(--fg);
+}
+
+/* Project page: its title, facts and totals share the band; charts below stand without boxes */
+.pagehead.rhero {
+  margin-top: 0;
+  border: none;
+}
+.pagehead .metrics {
+  max-width: 820px;
+}
+.chartcard,
+.skymap.panorama {
+  background: none;
+  border: none;
+  border-top: 1px solid var(--rule2);
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+/* The chart's read-out gets its own line, clear of the markers and the tallest bar */
+.chartwrap {
+  padding-top: 26px;
+}
+@media (max-width: 620px) {
+  .jump {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+  .jump .jd {
+    grid-column: 2;
+    grid-row: auto;
+  }
+}
+.pagehead + .chartcard {
+  border-top: none;
+}
+.skypanel {
+  background: none;
+  border: none;
+  padding-inline: 0;
+}
+.metrics .mv .pill {
+  font-size: inherit;
+  line-height: 1;
+}

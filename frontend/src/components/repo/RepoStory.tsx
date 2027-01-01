@@ -18,7 +18,7 @@ export function WhyItJumped({ spikes }: { spikes: StarSpike[] }) {
           <div className="spikeday">
             <b>+{formatStat(s.gain)}</b>
             <span>
-              {shortDate(s.date)} · usually {formatStat(s.baseline)}/day
+              {shortDate(s.date)}, usually {formatStat(s.baseline)}/day
             </span>
           </div>
           <div className="spikecauses">

@@ -41,14 +41,13 @@ export function TrendsClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Trend Discovery · 7-day window</div>
-      <h1 className="big">
-        Where the <span className="ember">gravity</span> is moving.
-      </h1>
-      <p className="standfirst">
-        Every technology category, ranked by composite momentum: star, fork, contributor and commit
-        velocity, log-normalized into a single 0–100 signal.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Which technologies are speeding up</h1>
+        <p className="standfirst">
+          Every technology category, ranked by its momentum over the last seven days: star, fork,
+          contributor and commit velocity, log-normalized into a single 0–100 signal.
+        </p>
+      </header>
       <TrendsViewTabs active="list" />
 
       <div className="rulehead">
@@ -67,8 +66,8 @@ export function TrendsClient() {
                 <div>
                   <div className="tn">{c.category.name}</div>
                   <div className="td">
-                    {formatCount(c.repo_count)} repos · {formatDelta(c.stars_gained_week)} stars
-                    this week
+                    {formatCount(c.repo_count)} repos, {formatDelta(c.stars_gained_week)} stars this
+                    week
                   </div>
                 </div>
                 <div className="tspark">

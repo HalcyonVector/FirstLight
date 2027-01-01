@@ -40,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     <OgFrame
       kicker={
         repo.lifecycle
-          ? `${repo.lifecycle} · ${repo.language ?? "repo"}`
+          ? `${repo.lifecycle}, ${repo.language ?? "repo"}`
           : (repo.language ?? "Repository")
       }
     >

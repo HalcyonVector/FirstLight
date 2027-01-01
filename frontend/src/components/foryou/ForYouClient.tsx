@@ -56,14 +56,13 @@ export function ForYouClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">For you · saved in this browser, no account</div>
-      <h1 className="big">
-        Your <span className="ember">corner</span> of GitHub.
-      </h1>
-      <p className="standfirst">
-        Match rising repos to your own GitHub stars, or follow the categories and languages you care
-        about. Your watchlist and its latest releases sit below.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Your corner of GitHub</h1>
+        <p className="standfirst">
+          Match rising repos to your own GitHub stars, or follow the categories and languages you
+          care about. Everything is saved in this browser, with no account.
+        </p>
+      </header>
 
       <StarsRadar />
 
@@ -95,7 +94,7 @@ export function ForYouClient() {
           <div className="rulehead">
             Watching{" "}
             <Link className="meta" href="/watchlist">
-              manage watchlist →
+              manage watchlist
             </Link>
           </div>
           <div className="panelrow">
@@ -155,7 +154,7 @@ export function ForYouClient() {
       <div className="foot">
         <div className="fb">For You</div>
         <div className="fm">
-          Follows and watchlist stay on this device · export them from the watchlist
+          Follows and watchlist stay on this device, export them from the watchlist
         </div>
       </div>
     </div>
@@ -178,18 +177,16 @@ function Feed({
       <div className="rulehead">
         {title}{" "}
         <Link className="meta" href={href}>
-          see all →
+          see all
         </Link>
       </div>
       {loading
         ? Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="skel" style={{ height: 50, marginBottom: 8 }} />
           ))
-        : (repos ?? []).map((r) => (
+        : (repos ?? []).map((r, i) => (
             <Link key={r.id} className="lentry" href={`/repos/${r.id}`}>
-              <div className="rk" style={{ fontSize: 15 }}>
-                →
-              </div>
+              <div className="rk">{i + 1}</div>
               <div>
                 <div className="nm">
                   {r.full_name}
@@ -200,7 +197,7 @@ function Feed({
               <div className="rt rtwatch">
                 <div>
                   <div className="gv">{formatDelta(r.stars_gained_week)}</div>
-                  <div className="gl">stars/wk</div>
+                  <div className="gl">stars this week</div>
                 </div>
                 <WatchButton
                   variant="icon"

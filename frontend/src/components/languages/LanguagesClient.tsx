@@ -15,17 +15,16 @@ export function LanguagesClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Language momentum</div>
-      <h1 className="big">
-        Which <span className="ember">languages</span> are moving.
-      </h1>
-      <p className="standfirst">
-        Every tracked language, ranked by the average momentum of its repositories: a read on where
-        the energy is by ecosystem, not just by project.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Which languages are moving</h1>
+        <p className="standfirst">
+          Every tracked language, ranked by the average momentum of its repositories: a read on
+          where the energy is by ecosystem, not just by project.
+        </p>
+      </header>
 
       <div className="rulehead">
-        Language Rankings <span className="meta">avg momentum · repos · stars/wk</span>
+        Language rankings <span className="meta">average momentum, repos and stars this week</span>
       </div>
 
       {isLoading && !data ? (
@@ -52,7 +51,7 @@ export function LanguagesClient() {
                   {l.language}
                 </div>
                 <div className="td">
-                  {formatCount(l.repo_count)} repos · {formatStat(l.total_stars)} total stars
+                  {formatCount(l.repo_count)} repos, {formatStat(l.total_stars)} total stars
                 </div>
               </div>
               <div className="tspark" style={{ display: "flex", alignItems: "center" }}>

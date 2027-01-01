@@ -18,7 +18,7 @@
     padding-left: 5px;
   }
   .mini .mn {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 15px;
     font-weight: 500;
     flex: 1;
@@ -33,17 +33,15 @@
   .badge-new {
     font-family: var(--label);
     font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    font-size: 13.5px;
     color: var(--plasma);
     border: 1px solid var(--plasmaDim);
     border-radius: 4px;
     padding: 2px 6px;
-    text-transform: uppercase;
   }
   .mini .mg {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--gain);
     font-weight: 700;
   }
@@ -68,12 +66,12 @@
     );
   }
   .trendrow .idx {
-    font-family: var(--font-mono), monospace;
-    font-size: 12px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--dim2);
   }
   .trendrow .tn {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 26px;
     font-weight: 600;
     line-height: 1;
@@ -82,7 +80,7 @@
     color: var(--ember);
   }
   .trendrow .td {
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--dim);
     margin-top: 5px;
     max-width: 52ch;
@@ -113,15 +111,15 @@
     min-width: 150px;
   }
   .trendrow .tsc .v {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 34px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--ember);
     line-height: 1;
   }
   .trendrow .tsc .d {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     margin-top: 4px;
   }
   .up {
@@ -155,9 +153,7 @@
   .rail h4 {
     font-family: var(--label);
     font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 13.5px;
     padding-bottom: 9px;
     border-bottom: 2px solid;
     margin-bottom: 6px;
@@ -186,7 +182,7 @@
     padding-left: 5px;
   }
   .rail .ri .rn {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 16px;
     font-weight: 500;
   }
@@ -194,8 +190,8 @@
     color: var(--ember);
   }
   .rail .ri .rm {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--dim);
     margin-top: 3px;
   }
@@ -212,7 +208,7 @@
     border-radius: 14px;
     padding: 20px 22px 20px 54px;
     color: var(--fg);
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 21px;
     outline: none;
     transition: 0.25s var(--ease);
@@ -242,12 +238,10 @@
   .chip {
     font-family: var(--label);
     font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 13.5px;
     color: var(--dim);
     border: 1px solid var(--rule2);
-    border-radius: 20px;
+    border-radius: 6px;
     padding: 7px 14px;
     cursor: pointer;
     transition: 0.22s var(--ease);
@@ -281,7 +275,7 @@
     border-radius: 50%;
   }
   .sresult .sn {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 19px;
     font-weight: 500;
     overflow-wrap: anywhere;
@@ -290,7 +284,7 @@
     color: var(--ember);
   }
   .sresult .sd {
-    font-size: 12.5px;
+    font-size: 13.5px;
     color: var(--dim);
     margin-top: 3px;
     max-width: 64ch;
@@ -303,8 +297,8 @@
     flex-wrap: wrap;
   }
   .tag {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     letter-spacing: 0.05em;
     color: var(--dim2);
     border: 1px solid var(--rule);
@@ -313,7 +307,7 @@
   }
   .sresult .ss {
     text-align: right;
-    font-family: var(--font-mono), monospace;
+    font-family: var(--sans);
   }
   .sresult .ss .a {
     font-size: 14px;
@@ -321,13 +315,13 @@
     font-weight: 700;
   }
   .sresult .ss .b {
-    font-size: 11px;
+    font-size: 13.5px;
     color: var(--dim2);
     margin-top: 2px;
   }
   .tookms {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--dim2);
     margin-top: 14px;
   }

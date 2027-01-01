@@ -44,19 +44,19 @@ export const CAUSE_LABEL: Record<SpikeCause["kind"], string> = {
   release: "Release",
 };
 
-/** "412 points · 120 comments", or "90 likes · 12 reposts" for Bluesky; "" for releases. */
+/** "412 points, 120 comments", or "90 likes, 12 reposts" for Bluesky; "" for releases. */
 export function causeStats(c: SpikeCause): string {
   if (c.kind === "release") return "";
   const [a, b] = c.kind === "bluesky" ? ["likes", "reposts"] : ["points", "comments"];
-  return `${formatStat(c.points ?? 0)} ${a} · ${formatStat(c.comments ?? 0)} ${b}`;
+  return `${formatStat(c.points ?? 0)} ${a}, ${formatStat(c.comments ?? 0)} ${b}`;
 }
 
-/** One line naming what caused a spike: "Hacker News · 412 points", "Released v2.0", or the jump itself. */
+/** One line naming what caused a spike: "Hacker News, 412 points", "Released v2.0", or the jump itself. */
 export function spikeCauseLine(s: StarSpike): string {
   for (const kind of ["hn", "lobsters", "bluesky"] as const) {
     const c = s.causes.find((x) => x.kind === kind);
     if (c)
-      return `${CAUSE_LABEL[kind]} · ${formatStat(c.points ?? 0)} ${kind === "bluesky" ? "likes" : "points"}`;
+      return `${CAUSE_LABEL[kind]}, ${formatStat(c.points ?? 0)} ${kind === "bluesky" ? "likes" : "points"}`;
   }
   const rel = s.causes.find((c) => c.kind === "release");
   if (rel) return `Released ${rel.title}`;
@@ -72,7 +72,7 @@ export function spikeMarkers(
   for (const s of spikes) {
     const index = daily.findIndex((d) => d.date.slice(0, 10) === s.date.slice(0, 10));
     if (index >= 0)
-      out.push({ index, label: `+${formatStat(s.gain)} ★ · ${spikeCauseLine(s)}`, kind: "spike" });
+      out.push({ index, label: `+${formatStat(s.gain)} ★, ${spikeCauseLine(s)}`, kind: "spike" });
   }
   return out;
 }

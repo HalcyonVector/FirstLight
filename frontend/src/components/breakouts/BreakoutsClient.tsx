@@ -14,7 +14,7 @@ import { useSparklines } from "@/hooks/useSparklines";
 import { useSky } from "@/hooks/useSky";
 import { toSkyCalls, type SkyData } from "@/lib/sky";
 import { StarSky } from "@/components/shared/StarSky";
-import { firstResultBy } from "@/components/dashboard/Opening";
+import { firstResultBy } from "@/components/dashboard/Method";
 
 type Filter = "all" | "open" | "hit" | "miss";
 
@@ -49,19 +49,18 @@ export function BreakoutsClient({
 
   return (
     <div className="fade-up">
-      <div className="kicker">Breakout calls · predictions with a public track record</div>
-      <h1 className="big">
-        Called <span className="ember">before the crowd.</span>
-      </h1>
-      <p className="standfirst">
-        Every refresh looks for small repositories (under 5k stars, under a year old) whose stars
-        this week are at least 2.5× their own weekly average. Each one becomes a dated call. A call
-        comes true if the repo reaches the weekly top {rec?.hit_rank ?? 100} within{" "}
-        {rec?.window_days ?? 30} days.{" "}
-        {data && !data.model
-          ? "Calls will also get odds once enough past breakouts have played out to train a model on."
-          : "Each call also gets odds from a model trained on every past breakout we tracked, and the odds are scored too."}
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Small projects, called early and scored in public</h1>
+        <p className="standfirst">
+          Every refresh looks for small repositories (under 5k stars, under a year old) whose stars
+          this week are at least 2.5× their own weekly average. Each one becomes a dated call. A
+          call comes true if the repo reaches the weekly top {rec?.hit_rank ?? 100} within{" "}
+          {rec?.window_days ?? 30} days.{" "}
+          {data && !data.model
+            ? "Calls will also get odds once enough past breakouts have played out to train a model on."
+            : "Each call also gets odds from a model trained on every past breakout we tracked, and the odds are scored too."}
+        </p>
+      </header>
 
       <div className="skypanel">
         <StarSky points={sky?.points ?? []} calls={skyCalls} panorama />
@@ -74,24 +73,19 @@ export function BreakoutsClient({
             `The first ones run out of time on ${due}, and the hit rate starts counting as they settle.`}
         </p>
       ) : (
-        <div className="strip">
-          <div className="cell">
-            <div className="cv e">{rec?.hit_rate != null ? `${rec.hit_rate}%` : "—"}</div>
-            <div className="cl">Hit rate{resolved ? ` · ${resolved} resolved` : ""}</div>
-          </div>
-          <div className="cell">
-            <div className="cv g">{rec ? rec.hits : "—"}</div>
-            <div className="cl">Came true</div>
-          </div>
-          <div className="cell">
-            <div className="cv">{rec ? rec.open : "—"}</div>
-            <div className="cl">Still open</div>
-          </div>
-          <div className="cell">
-            <div className="cv">{rec?.avg_lead_days != null ? `${rec.avg_lead_days}d` : "—"}</div>
-            <div className="cl">Avg. days early</div>
-          </div>
-        </div>
+        <p className="record">
+          {rec ? (
+            <>
+              <b>
+                {rec.hits} of {resolved} settled calls came true
+              </b>
+              {rec.avg_lead_days != null && `, on average ${rec.avg_lead_days} days after the call`}
+              . {rec.open} are still open.
+            </>
+          ) : (
+            "Loading the record"
+          )}
+        </p>
       )}
 
       <div className="filters" role="group" aria-label="Filter calls">
@@ -129,7 +123,7 @@ export function BreakoutsClient({
 
       <div className="foot">
         <div className="fb">Breakout calls</div>
-        <div className="fm">At most 10 new calls a week · checked every 6h</div>
+        <div className="fm">At most 10 new calls a week, checked every 6h</div>
       </div>
     </div>
   );
@@ -153,8 +147,7 @@ function CallRow({ c, spark, check }: { c: BreakoutCall; spark?: number[]; check
           {formatStat(c.gain7_at_call)} a week ({c.accel.toFixed(1)}× its usual pace)
           {c.status === "hit" && c.best_rank != null && (
             <>
-              {" "}
-              · reached #{c.best_rank}
+              , reached #{c.best_rank}
               {c.lead_days != null ? ` ${c.lead_days} days later` : ""}
             </>
           )}
@@ -166,7 +159,7 @@ function CallRow({ c, spark, check }: { c: BreakoutCall; spark?: number[]; check
         </span>
         <div>
           <div className="gv">{formatStat(c.latest_stars)}</div>
-          <div className="gl">now · {formatDelta(c.stars_gained_week)}/wk</div>
+          <div className="gl">{formatDelta(c.stars_gained_week)} this week</div>
         </div>
         <WatchButton
           variant="icon"
@@ -206,7 +199,7 @@ function CalibrationChart({ bins }: { bins: CalibrationBin[] }) {
             />
           </span>
           <span className="calnums" role="cell">
-            {b.predicted}% → <b>{b.actual}%</b> <em>({b.n})</em>
+            {b.predicted}% called, <b>{b.actual}%</b> <em>({b.n})</em>
           </span>
         </div>
       ))}
@@ -278,7 +271,7 @@ function OddsReport({ data }: { data: CallsResponse }) {
           {bt && bt.bins.length > 0 && (
             <>
               <div className="calhead">
-                Backtest · {shortDate(bt.test_from)} to {shortDate(bt.test_to)}
+                Backtest, {shortDate(bt.test_from)} to {shortDate(bt.test_to)}
                 <span className="legend">
                   <i className="pred" /> predicted <i className="act" /> came true
                 </span>

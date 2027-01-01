@@ -4,36 +4,26 @@
 .starflag {
   display: inline-block;
   margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
   font-family: var(--label);
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   vertical-align: middle;
   color: var(--loss);
-  border: 1px solid color-mix(in srgb, var(--loss) 45%, transparent);
 }
 .odds {
   display: inline-block;
   margin-left: 6px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
+  font-family: var(--sans);
+  font-size: 13.5px;
   font-weight: 700;
   vertical-align: middle;
-  border: 1px solid var(--rule2);
   color: var(--dim);
 }
 .odds.hi {
   color: var(--gain);
-  border-color: color-mix(in srgb, var(--gain) 45%, transparent);
 }
 .odds.mid {
   color: var(--ember);
-  border-color: color-mix(in srgb, var(--ember) 45%, transparent);
 }
 .callrow .rk {
   display: flex;
@@ -49,10 +39,6 @@
 .whyline {
   display: block;
   margin-top: 12px;
-  padding: 9px 12px;
-  border-left: 3px solid var(--ember);
-  background: var(--panel);
-  border-radius: 0 8px 8px 0;
   font-size: 13.5px;
   color: var(--dim);
 }
@@ -67,42 +53,37 @@
 
 /* "Why they jumped" cards */
 .jumps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 14px;
+  margin-top: 4px;
 }
 .jump {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 14px 16px;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  min-width: 0;
-  transition: border-color 0.2s var(--ease);
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 1px 14px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
 }
-.jump:hover {
-  border-color: var(--rule2);
+.jump:hover .jn {
+  text-decoration: underline;
 }
 .jump .jg {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: 26px;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 22px;
   line-height: 1;
   color: var(--gain);
 }
 .jump .jn {
-  font-family: var(--font-mono), monospace;
-  font-size: 12.5px;
+  font-family: var(--sans);
+  font-size: 15.5px;
   color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .jump .jc {
-  font-size: 13px;
+  grid-column: 2 / -1;
+  font-size: 14px;
   color: var(--dim);
   line-height: 1.4;
   display: -webkit-box;
@@ -111,16 +92,15 @@
   overflow: hidden;
 }
 .jump .jd {
-  font-size: 11.5px;
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 13.5px;
   color: var(--dim2);
-  margin-top: auto;
 }
 .ck {
   font-family: var(--label);
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--ember);
 }
 .ck.release {
@@ -143,14 +123,14 @@
 }
 .spikeday b {
   display: block;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
+  font-family: var(--sans);
+  font-weight: 700;
   font-size: 22px;
   color: var(--gain);
   line-height: 1.1;
 }
 .spikeday span {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--dim2);
 }
 .spikecauses {
@@ -179,11 +159,11 @@
   color: var(--ember);
 }
 .cause .cm {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--dim2);
 }
 .nocause {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--dim2);
 }
 
@@ -207,9 +187,7 @@
   margin: 20px 0 8px;
   font-family: var(--label);
   font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--dim2);
 }
 .legend i.pred,
@@ -232,8 +210,8 @@
   align-items: center;
 }
 .calband {
-  font-family: var(--font-mono), monospace;
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 13.5px;
   color: var(--dim);
 }
 .calbars {
@@ -248,8 +226,8 @@
   min-width: 2px;
 }
 .calnums {
-  font-family: var(--font-mono), monospace;
-  font-size: 12px;
+  font-family: var(--sans);
+  font-size: 13.5px;
   color: var(--dim);
   text-align: right;
 }
@@ -285,9 +263,7 @@
 .hyperow.head {
   font-family: var(--label);
   font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--dim2);
 }
 a.hyperow:hover span:first-child {
@@ -295,7 +271,7 @@ a.hyperow:hover span:first-child {
 }
 .hyperow em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--dim2);
   margin-left: 6px;
 }
@@ -320,9 +296,6 @@ a.hyperow:hover span:first-child {
 }
 
 @media (max-width: 900px) {
-  .jumps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 720px) {
   .spikerow {
@@ -347,14 +320,10 @@ a.hyperow:hover span:first-child {
   }
 }
 @media (max-width: 480px) {
-  .jumps {
-    grid-template-columns: 1fr;
-  }
 }
 .oddsnote {
   margin-top: 10px;
   padding: 10px 14px;
-  border-left: 3px solid var(--dim2);
   background: var(--panel);
   border-radius: 0 8px 8px 0;
   color: var(--dim);

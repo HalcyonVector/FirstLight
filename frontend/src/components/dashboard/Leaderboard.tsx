@@ -22,14 +22,18 @@ export function LeaderEntry({
   repo,
   spark,
   check,
+  share,
 }: {
   rank: number;
   repo: RepoCard;
   spark?: number[];
   check?: StarCheck;
+  /** Side of its square, from 0 to 1. */
+  share: number;
 }) {
   return (
     <Link className="lentry compact" href={`/repos/${repo.id}`}>
+      <i className="sizesquare" style={{ ["--s" as string]: share.toFixed(3) }} />
       <div className="rk">
         {rank}
         <RankMove rank={rank} prev={repo.prev_rank} />
@@ -69,22 +73,23 @@ export function LeaderEntry({
   );
 }
 
-export function CategoryCard({ c }: { c: CategoryMomentum }) {
-  const status = (c.radar_status ?? "stable") as "rising" | "stable" | "declining";
+/** A topic as a square whose area follows the stars it gained this week. */
+export function CategoryCard({ c, share }: { c: CategoryMomentum; share: number }) {
   return (
-    <Link className="cat" href={`/trends/${c.category.slug}`}>
-      <div className="cn">{c.category.name}</div>
-      <div className="cs">
-        <span className={`pill ${status}`}>{status}</span>
-        <span>{formatCount(c.repo_count)} repos</span>
-      </div>
-      <div className="score">{Math.round(c.momentum_score)}</div>
-      <div className="sub" style={c.stars_gained_week ? undefined : { color: "var(--dim2)" }}>
-        {c.stars_gained_week ? `${formatDelta(c.stars_gained_week)} stars / wk` : "— stars / wk"}
-      </div>
-      <div className="bar">
-        <i style={{ width: `${Math.min(100, Math.round(c.momentum_score))}%` }} />
-      </div>
+    <Link
+      className={`cat ${c.radar_status ?? "stable"}`}
+      href={`/trends/${c.category.slug}`}
+      style={{ ["--s" as string]: share.toFixed(3) }}
+    >
+      <i className="sizesquare" />
+      <span className="cn">{c.category.name}</span>
+      <span>
+        {c.stars_gained_week ? `${formatDelta(c.stars_gained_week)} stars` : "no weekly count yet"}
+      </span>
+      <span>{formatCount(c.repo_count)} repos</span>
+      <span>
+        momentum {Math.round(c.momentum_score)}, {c.radar_status ?? "stable"}
+      </span>
     </Link>
   );
 }

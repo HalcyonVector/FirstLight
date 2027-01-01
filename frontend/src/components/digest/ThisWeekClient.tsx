@@ -48,15 +48,12 @@ export function ThisWeekClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker" suppressHydrationWarning>
-        The Weekly · {range}
-      </div>
-      <h1 className="big">
-        This week in <span className="ember">open source.</span>
-      </h1>
-      <p className="standfirst">
-        The same digest that goes out by email every Monday, updated live.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">This week in open source</h1>
+        <p className="standfirst" suppressHydrationWarning>
+          {range}. The same digest that goes out by email every Monday, updated live.
+        </p>
+      </header>
 
       {story && (
         <Link className="bigstory" href={`/repos/${story.id}`}>
@@ -94,7 +91,7 @@ export function ThisWeekClient() {
           <div className="rulehead">
             Our calls this week{" "}
             <Link className="meta" href="/breakouts">
-              full track record →
+              full track record
             </Link>
           </div>
           {digest!.resolved!.map((c) => (
@@ -111,7 +108,7 @@ export function ThisWeekClient() {
                   {c.status === "hit"
                     ? `, reached #${c.best_rank} on the weekly list ${c.lead_days} day${c.lead_days === 1 ? "" : "s"} later`
                     : ", didn't reach the weekly top list within 30 days"}
-                  {c.prob != null && ` · called at ${Math.round(c.prob * 100)}% odds`}
+                  {c.prob != null && `, called at ${Math.round(c.prob * 100)}% odds`}
                 </div>
               </div>
               <div />
@@ -125,14 +122,14 @@ export function ThisWeekClient() {
           <div className="rulehead">
             Why they jumped <span className="meta">the week&apos;s biggest star spikes</span>
           </div>
-          {digest!.spikes!.map((s) => (
+          {digest!.spikes!.map((s, i) => (
             <Link key={`${s.id}-${s.date}`} className="lentry" href={`/repos/${s.id}`}>
-              <div className="rk">↑</div>
+              <div className="rk">{i + 1}</div>
               <div>
                 <div className="nm">{s.full_name}</div>
                 <div className="ds">
                   {spikeCauseLine(s)}
-                  {s.causes[0]?.kind !== "release" && <> · &ldquo;{s.causes[0].title}&rdquo;</>}
+                  {s.causes[0]?.kind !== "release" && <>, &ldquo;{s.causes[0].title}&rdquo;</>}
                 </div>
               </div>
               <div className="rt">
@@ -174,7 +171,7 @@ export function ThisWeekClient() {
           <div className="rulehead">
             New breakout calls{" "}
             <Link className="meta" href="/breakouts">
-              track record →
+              track record
             </Link>
           </div>
           {newCalls.length ? (
@@ -228,7 +225,7 @@ export function ThisWeekClient() {
       <div className="foot">
         <div className="fb">The Weekly</div>
         <div className="fm">
-          &ldquo;Backed by activity&rdquo; = growth matched by commits or contributors · refreshes
+          &ldquo;Backed by activity&rdquo; = growth matched by commits or contributors, refreshes
           every 6h
         </div>
       </div>
@@ -260,7 +257,7 @@ function DigestRow({ r, rank, young }: { r: DigestRepo; rank: number; young?: bo
       <div className="rt">
         <div className="gv">{formatDelta(r.stars_gained_week)}</div>
         <div className="gl">
-          wk · {formatStat(r.latest_stars)} ★ · {Math.round(r.momentum_score)}
+          this week, {formatStat(r.latest_stars)} ★, {Math.round(r.momentum_score)}
         </div>
       </div>
     </Link>

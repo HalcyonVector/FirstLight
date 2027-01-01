@@ -63,7 +63,7 @@ export function AreaChart({
   const shown = hover ?? values.length - 1;
   // Snap the read-out to a marker within 1 point of the pointer so they're easy to hit.
   const near = hover === null ? [] : markers.filter((m) => Math.abs(m.index - hover) <= 1);
-  const note = near.map((m) => m.label).join(" · ") || undefined;
+  const note = near.map((m) => m.label).join(", ") || undefined;
 
   return (
     <div className="chartwrap">

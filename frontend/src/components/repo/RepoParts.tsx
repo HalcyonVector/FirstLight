@@ -26,7 +26,7 @@ export function Releases({ repo }: { repo: RepoDetail }) {
           </span>
           <span className="reldate">
             {shortDate(r.published_at)}
-            {r.prerelease ? " · pre" : ""}
+            {r.prerelease ? ", pre" : ""}
           </span>
         </a>
       ))}

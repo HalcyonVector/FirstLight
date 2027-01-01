@@ -152,21 +152,20 @@ export function WatchlistClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Your Watchlist · saved in this browser</div>
-      <h1 className="big">
-        Repositories you&apos;re <span className="ember">tracking.</span>
-      </h1>
-      <p className="standfirst">
-        A private watchlist stored locally on your device, no account needed. Turn on background
-        alerts to get a notification when a watched repo crosses your momentum threshold, even with
-        the tab closed.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Repositories you&apos;re tracking</h1>
+        <p className="standfirst">
+          A private watchlist stored locally on your device, no account needed. Turn on background
+          alerts to get a notification when a watched repo crosses your momentum threshold, even
+          with the tab closed.
+        </p>
+      </header>
 
       <div className="alertbar">
         <div className="alertctl">
           {push === "on" ? (
             <button className="watchbtn on" onClick={turnOff} disabled={busy}>
-              ● Background alerts on, turn off
+              Background alerts on, turn off
             </button>
           ) : push === "unsupported" ? (
             <span className="alertoff">Push not supported in this browser</span>
@@ -193,7 +192,7 @@ export function WatchlistClient() {
         </div>
         <div className="fm">
           {push === "on"
-            ? "Alerts arrive via the 6-hour momentum job · even when closed"
+            ? "Alerts arrive via the 6-hour momentum job, even when closed"
             : `${items.length} watched`}
         </div>
       </div>
@@ -239,12 +238,12 @@ export function WatchlistClient() {
                     {w.language && <span className="lang">{w.language}</span>}
                   </Link>
                   <div className="ds">
-                    momentum {Math.round(current)} · since watched{" "}
+                    momentum {Math.round(current)}, since watched{" "}
                     <span className={delta >= 0 ? "up" : "dn"}>
                       {delta > 0 ? "▲ +" : delta < 0 ? "▼ " : "— "}
                       {Math.abs(delta).toFixed(0)}
-                    </span>{" "}
-                    · {formatDelta(w.stars_gained_week)} stars/wk
+                    </span>
+                    , {formatDelta(w.stars_gained_week)} stars this week
                   </div>
                 </div>
                 <div className="rt" style={{ display: "flex", gap: 14, alignItems: "center" }}>
@@ -268,7 +267,7 @@ export function WatchlistClient() {
 
       <div className="foot">
         <div className="fb">{items.length} repositories watched</div>
-        <div className="fm">Watchlist stored locally · alerts delivered free via Web Push</div>
+        <div className="fm">Watchlist stored locally, alerts delivered by Web Push</div>
       </div>
     </div>
   );

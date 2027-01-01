@@ -24,15 +24,14 @@ export function AskClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Ask the data</div>
-      <h1 className="big">
-        Ask in <span className="ember">plain English.</span>
-      </h1>
-      <p className="standfirst">
-        Mention a language, a category, a size (&ldquo;under 2k stars&rdquo;), an age
-        (&ldquo;new&rdquo;) or a stage (&ldquo;breaking out&rdquo;, &ldquo;fading&rdquo;), and how
-        to rank (&ldquo;fastest-growing&rdquo;, &ldquo;today&rdquo;, &ldquo;most starred&rdquo;).
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Ask in plain English</h1>
+        <p className="standfirst">
+          Mention a language, a category, a size (&ldquo;under 2k stars&rdquo;), an age
+          (&ldquo;new&rdquo;) or a stage (&ldquo;breaking out&rdquo;, &ldquo;fading&rdquo;), and how
+          to rank (&ldquo;fastest-growing&rdquo;, &ldquo;today&rdquo;, &ldquo;most starred&rdquo;).
+        </p>
+      </header>
       <AskBox initial={q} autoFocus={!q} />
 
       {q.length >= 3 && (
@@ -46,7 +45,7 @@ export function AskClient() {
           <div className="rulehead">
             Results{" "}
             <span className="meta">
-              {data ? `${data.repos.length} repos · ${data.took_ms}ms` : ""}
+              {data ? `${data.repos.length} repos, ${data.took_ms}ms` : ""}
             </span>
           </div>
           {isFetching && !data ? (
@@ -80,7 +79,7 @@ export function AskClient() {
                   <div>
                     <div className="gv">{formatDelta(r.stars_gained_week)}</div>
                     <div className="gl">
-                      wk · {formatStat(r.latest_stars)} ★ · {Math.round(r.momentum_score)}
+                      this week, {formatStat(r.latest_stars)} ★, {Math.round(r.momentum_score)}
                     </div>
                   </div>
                   <WatchButton
@@ -108,7 +107,7 @@ export function AskClient() {
 
       <div className="foot">
         <div className="fb">Ask the data</div>
-        <div className="fm">Questions become filters over tracked repos · nothing is generated</div>
+        <div className="fm">Questions become filters over tracked repos, nothing is generated</div>
       </div>
     </div>
   );

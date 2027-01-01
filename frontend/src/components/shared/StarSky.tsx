@@ -23,12 +23,6 @@ const NARROW: SkyFrame = {
   font: 12,
 };
 
-/** Where the horizon falls, as a share of the wide map's height. Lets the page line text up with it. */
-export function horizonShare(points: SkyPoint[], calls: SkyCall[]): number {
-  const l = layoutSky(points, calls, WIDE);
-  return l ? l.horizonY / WIDE.h : 0.5;
-}
-
 /**
  * The week's top list as a night sky. Every dot is a real repository, placed by
  * total stars and stars gained this week. The horizon is the gain needed to make

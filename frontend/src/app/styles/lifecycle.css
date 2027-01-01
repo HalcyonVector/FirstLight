@@ -3,12 +3,7 @@
   .stage {
     font-family: var(--label);
     font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border: 1px solid;
-    border-radius: 20px;
-    padding: 2px 9px;
+    font-size: 13.5px;
     cursor: help;
     margin-left: 8px;
     vertical-align: middle;
@@ -19,20 +14,15 @@
   }
   .stage.breakout {
     color: var(--ember);
-    border-color: var(--ember);
-    background: color-mix(in srgb, var(--ember) 12%, transparent);
   }
   .stage.emerging {
     color: var(--plasma);
-    border-color: var(--plasmaDim);
   }
   .stage.established {
     color: var(--dim);
-    border-color: var(--rule2);
   }
   .stage.fading {
     color: var(--loss);
-    border-color: color-mix(in srgb, var(--loss) 50%, transparent);
   }
 
   /* Repo page: hero chart, markers, action bar */
@@ -94,8 +84,8 @@
   .callnote {
     display: block;
     margin-top: 14px;
-    font-family: var(--font-mono), monospace;
-    font-size: 11.5px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--dim);
     border: 1px solid var(--rule2);
     border-radius: 8px;
@@ -113,7 +103,7 @@
     border-color: currentColor;
   }
   .starverdict {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 20px;
     font-weight: 700;
     margin-bottom: 8px;
@@ -134,7 +124,7 @@
     align-items: baseline;
     padding: 9px 0;
     border-bottom: 1px solid var(--rule);
-    font-size: 12.5px;
+    font-size: 13.5px;
   }
   .relrow:last-child {
     border-bottom: none;
@@ -154,8 +144,8 @@
     margin-right: 8px;
   }
   .reldate {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--dim2);
     white-space: nowrap;
   }
@@ -176,7 +166,7 @@
     box-shadow: 0 18px 50px -20px rgba(0, 0, 0, 0.55);
   }
   .actbar .abname {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-weight: 700;
     font-size: 15px;
     margin-right: auto;
@@ -199,12 +189,7 @@
   .callstat {
     font-family: var(--label);
     font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border: 1px solid;
-    border-radius: 20px;
-    padding: 3px 8px;
+    font-size: 13.5px;
     white-space: nowrap;
     font-weight: 600;
   }
@@ -221,10 +206,9 @@
     display: block;
     margin-top: 24px;
     padding: 14px 18px;
-    border-left: 3px solid var(--ember);
     border-radius: 6px;
     background: color-mix(in srgb, var(--ember) 9%, transparent);
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 17px;
     line-height: 1.45;
   }
@@ -235,9 +219,7 @@
     display: block;
     font-family: var(--label);
     font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 13.5px;
     color: var(--ember);
     margin-bottom: 3px;
   }
@@ -257,11 +239,6 @@
   .front,
   .tier2 {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .frontside {
-    border-left: none;
-    padding-left: 0;
-    padding-top: 0;
   }
   .story,
   .story:first-child,
@@ -288,7 +265,7 @@
     flex: 1;
     text-align: center;
     padding: 8px 6px;
-    font-size: 11px;
+    font-size: 13.5px;
   }
   .lentry.callrow {
     grid-template-columns: 72px minmax(0, 1fr);
@@ -408,12 +385,9 @@
     display: inline;
   }
   /* drop the date line on phones */
-  .issue {
-    display: none;
-  }
   /* breathing room between the sticky header and the page content */
   main.wrap {
-    padding-top: 22px;
+    padding-top: 0;
   }
   /* clearer tabs: pill on the active one */
   .tabs {
@@ -422,7 +396,7 @@
   .tabs a {
     white-space: nowrap;
     padding: 5px 12px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .tabs a.on {
     background: color-mix(in srgb, var(--ember) 15%, transparent);
@@ -485,26 +459,6 @@
   }
   /* dashboard stats — the real class is .bigstats (a flex-wrap row); make it a
      clean 2-col grid with each cell centered on both axes */
-  .bigstats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-  }
-  .bigstats > div {
-    text-align: center;
-    padding: 16px 6px;
-    min-height: 82px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-  .bigstats > div:nth-child(odd) {
-    border-right: 1px solid var(--rule);
-  }
-  .bigstats .n {
-    font-size: 24px;
-  }
   /* center the compact-list sections (This Week) as a narrower block */
   .panelrow > div {
     width: 100%;
@@ -517,10 +471,5 @@
   }
   .foot {
     margin-top: 34px;
-  }
-  /* cleaner theme toggle */
-  .themebtn {
-    padding: 6px 12px;
-    border-radius: 8px;
   }
 }

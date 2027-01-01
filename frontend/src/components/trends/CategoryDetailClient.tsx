@@ -26,7 +26,7 @@ export function CategoryDetailClient({ slug }: { slug: string }) {
     return (
       <div className="fade-up">
         <Link className="crumb" href="/trends" style={{ display: "inline-block", marginTop: 34 }}>
-          ← Trends
+          Back to trends
         </Link>
         <div className="note">Category not found, or the backend is unavailable.</div>
       </div>
@@ -38,35 +38,32 @@ export function CategoryDetailClient({ slug }: { slug: string }) {
 
   return (
     <div className="fade-up">
-      <Link className="crumb" href="/trends" style={{ display: "inline-block", marginTop: 34 }}>
-        ← Trends
-      </Link>
-      <div className="kicker">Category · 30-day window</div>
-      <h1 className="big">
-        {data.category.name}
-        <span className="ember">.</span>
-      </h1>
-
-      <div className="metrics" style={{ marginTop: 24 }}>
-        <div className="mc">
-          <div className="mv e">{Math.round(data.current_momentum)}</div>
-          <div className="md">Momentum</div>
-        </div>
-        <div className="mc">
-          <div className="mv">
-            <span className={`pill ${status}`}>{status}</span>
+      <header className="pagehead">
+        <Link className="crumb" href="/trends">
+          Back to trends
+        </Link>
+        <h1 className="big">{data.category.name}</h1>
+        <div className="metrics">
+          <div className="mc">
+            <div className="mv e">{Math.round(data.current_momentum)}</div>
+            <div className="md">Momentum</div>
           </div>
-          <div className="md">Radar status</div>
+          <div className="mc">
+            <div className="mv">
+              <span className={`pill ${status}`}>{status}</span>
+            </div>
+            <div className="md">Radar status</div>
+          </div>
+          <div className="mc">
+            <div className="mv">{(data.top_repos?.length ?? 0).toString()}</div>
+            <div className="md">Top repos</div>
+          </div>
+          <div className="mc">
+            <div className="mv">{snaps.length.toString()}</div>
+            <div className="md">Snapshots</div>
+          </div>
         </div>
-        <div className="mc">
-          <div className="mv">{(data.top_repos?.length ?? 0).toString()}</div>
-          <div className="md">Top repos</div>
-        </div>
-        <div className="mc">
-          <div className="mv">{snaps.length.toString()}</div>
-          <div className="md">Snapshots</div>
-        </div>
-      </div>
+      </header>
 
       <div className="chartcard" style={{ marginTop: 26 }}>
         <h4>
@@ -98,7 +95,7 @@ export function CategoryDetailClient({ slug }: { slug: string }) {
             </div>
             <div className="rt">
               <div className="gv">{formatDelta(r.stars_gained_week)}</div>
-              <div className="gl">stars/wk · {Math.round(r.momentum_score)}</div>
+              <div className="gl">stars this week, {Math.round(r.momentum_score)}</div>
             </div>
           </Link>
         ))}

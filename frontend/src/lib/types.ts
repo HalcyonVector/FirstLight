@@ -234,6 +234,8 @@ export interface BreakoutCall {
   best_rank: number | null;
   lead_days: number | null;
   prob?: number | null;
+  /** Stars gained per day over the last 30 days, oldest first. Only for the newest calls. */
+  days?: [date: string, gained: number][];
 }
 
 export interface CallRecord {

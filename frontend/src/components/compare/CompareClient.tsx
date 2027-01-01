@@ -77,14 +77,13 @@ export function CompareClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Head to head</div>
-      <h1 className="big">
-        Compare, side by <span className="ember">side.</span>
-      </h1>
-      <p className="standfirst">
-        Line up to four repositories: metrics and relative star-growth shape, overlaid. Add from
-        search or link straight here with <span className="mono">?ids=</span>.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Compare repositories side by side</h1>
+        <p className="standfirst">
+          Line up to four repositories: metrics and relative star-growth shape, overlaid. Add from
+          search or link straight here with <span className="mono">?ids=</span>.
+        </p>
+      </header>
 
       <div className="cmptop">
         <div className="cmppick">
@@ -138,7 +137,7 @@ export function CompareClient() {
         <>
           <div className="chartcard" style={{ marginTop: 28 }}>
             <h4>
-              Relative star growth <span>window-normalized · 90 days</span>
+              Relative star growth <span>window-normalized, 90 days</span>
             </h4>
             <GrowthOverlay metrics={metrics} />
             <div className="cmplegend">

@@ -14,7 +14,7 @@ export default function Error({
         An <span className="ember">error</span> occurred.
       </h1>
       <p className="standfirst">
-        This page hit an unexpected error — most often the backend being unreachable. Try again, or
+        This page hit an unexpected error, most often the backend being unreachable. Try again, or
         head back to the dashboard.
       </p>
       <div className="note">{error?.message || "Unknown error."}</div>
@@ -25,7 +25,7 @@ export default function Error({
         {/* A full page load on purpose: it clears whatever state caused the error. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className="watchbtn" href="/">
-          ← Dashboard
+          Back to the dashboard
         </a>
       </div>
     </div>

@@ -55,7 +55,7 @@ describe("spikeMarkers", () => {
 
   it("labels a spike with its cause", () => {
     expect(spikeMarkers(days, [spike("2026-10-02")])).toEqual([
-      { index: 1, label: "+2.5k ★ · Hacker News · 412 points", kind: "spike" },
+      { index: 1, label: "+2.5k ★, Hacker News, 412 points", kind: "spike" },
     ]);
   });
   it("falls back to a release, then to the jump itself", () => {
@@ -72,8 +72,8 @@ describe("spikeMarkers", () => {
       points: 90,
       comments: 4,
     };
-    expect(spikeCauseLine(spike("2026-10-02", [sky]))).toBe("Bluesky · 90 likes");
-    expect(causeStats(sky)).toBe("90 likes · 4 reposts");
+    expect(spikeCauseLine(spike("2026-10-02", [sky]))).toBe("Bluesky, 90 likes");
+    expect(causeStats(sky)).toBe("90 likes, 4 reposts");
   });
   it("skips spikes outside the chart's range", () => {
     expect(spikeMarkers(days, [spike("2026-09-01")])).toEqual([]);

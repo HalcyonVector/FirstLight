@@ -48,7 +48,7 @@ export function StarsRadar() {
     <>
       <div className="rulehead">
         From your GitHub stars{" "}
-        <span className="meta">public stars only · results kept for a few hours, no account</span>
+        <span className="meta">public stars only, results kept for a few hours, no account</span>
       </div>
       <form className="askbox ghbox" onSubmit={submit}>
         <span className="ico" aria-hidden>
@@ -95,7 +95,7 @@ export function StarsRadar() {
                     {r.like
                       ? `Like ${r.like}, which you starred`
                       : `Shares ${r.shared_topics.join(", ") || r.language}`}
-                    {r.like && r.shared_topics.length > 0 && ` · ${r.shared_topics.join(", ")}`}
+                    {r.like && r.shared_topics.length > 0 && `, ${r.shared_topics.join(", ")}`}
                   </div>
                 </div>
                 <div className="rt rtwatch">

@@ -1,82 +1,4 @@
-/* ============================================================
-   The opening: the question, and the week as a star map
-   ============================================================ */
-/* Runs to both edges of the window; the matching padding keeps its content in the page column. */
-.opening {
-  position: relative;
-  margin-inline: calc(50% - 50vw);
-  padding-inline: calc(50vw - 50%);
-  overflow: hidden;
-}
-.openinggrid {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 56px;
-  padding-top: 30px;
-  padding-bottom: 26px;
-}
-.opening h1 {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: clamp(36px, 3.9vw, 50px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-/* The headline stands on the horizon; what we do about it is written below. */
-.openingtext {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  align-self: start;
-  aspect-ratio: 1.044;
-  min-height: 0;
-  width: 100%;
-  grid-template-rows: var(--horizon) 1fr;
-}
-.openingtext h1 {
-  align-self: end;
-  padding-bottom: 24px;
-}
-.openingbody {
-  padding-top: 24px;
-}
-.openingbody p {
-  color: var(--dim);
-  font-size: 16px;
-  line-height: 1.6;
-  max-width: 52ch;
-}
-.openingacts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 22px;
-  margin-top: 20px;
-}
-.btnmain {
-  background: var(--ember);
-  color: var(--bg);
-  font-weight: 600;
-  font-size: 15px;
-  padding: 11px 20px;
-  border-radius: 8px;
-  transition: background 0.2s var(--ease);
-}
-.btnmain:hover {
-  background: var(--ember2);
-}
-.btnquiet {
-  font-size: 15px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--rule2);
-  text-underline-offset: 5px;
-}
-.btnquiet:hover {
-  text-decoration-color: var(--ember);
-}
-
+/* The star map on the Breakouts page */
 .skymap {
   position: relative;
 }
@@ -90,54 +12,12 @@
 .skynarrow {
   display: none;
 }
-/* First light: a rose band of dawn across the whole width, brightest at the horizon and
-   fading out above and below it, with the sun's glow rising from behind the map.
-   The box spans the map plus a window width each side, so 50% is the map's centre. */
 .horizon {
   position: absolute;
-  left: -100vw;
-  right: -100vw;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 15%,
-    var(--ember) 40%,
-    var(--ember) 60%,
-    transparent 85%
-  );
-}
-.horizon::before {
-  content: "";
-  position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 520px;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 420px 200px at 50% 100%, var(--dawn1), transparent 100%),
-    linear-gradient(
-      to top,
-      var(--dawn2),
-      color-mix(in srgb, var(--dawn2) 40%, transparent) 160px,
-      transparent 100%
-    );
-}
-.horizon::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 300px;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 520px 110px at 50% 0,
-      color-mix(in srgb, var(--dawn1) 45%, transparent),
-      transparent 100%
-    ),
-    linear-gradient(to bottom, color-mix(in srgb, var(--dawn2) 70%, transparent), transparent 100%);
+  height: 2px;
+  background: var(--fg);
 }
 .skyaxis line {
   stroke: var(--fg);
@@ -145,12 +25,12 @@
 }
 .skyaxis text {
   fill: var(--dim2);
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 .skyline text {
   fill: var(--fg);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 .skyline .below {
@@ -170,7 +50,7 @@
   transition: r 0.15s var(--ease);
 }
 .skydot.flagged .dot {
-  fill: var(--sky1);
+  fill: var(--bg);
   fill-opacity: 1;
   stroke: var(--loss);
   stroke-width: 1.6;
@@ -213,7 +93,7 @@
   left: 0;
   top: 0;
   max-width: 46%;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--dim);
   pointer-events: none;
@@ -231,7 +111,7 @@
   flex-wrap: wrap;
   gap: 6px 20px;
   margin-top: 12px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--dim);
 }
 .skykey span {
@@ -267,50 +147,6 @@
   }
 }
 
-/* The method, each step with today's example */
-.method {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 8px;
-  border-bottom: 1px solid var(--rule);
-}
-.method > a {
-  display: flex;
-  flex-direction: column;
-  padding: 26px 22px 24px;
-  border-left: 1px solid var(--rule);
-  min-width: 0;
-}
-.method > a:first-child {
-  border-left: none;
-  padding-left: 0;
-}
-.method h2 {
-  font-family: var(--font-display), sans-serif;
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-.method > a:hover h2 {
-  color: var(--ember);
-}
-.method p {
-  margin: 6px 0 14px;
-  color: var(--dim);
-  font-size: 14px;
-  line-height: 1.55;
-}
-.method strong {
-  margin-top: auto;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ember);
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-/* The same map on the Breakouts page */
 .skypanel {
   position: relative;
   overflow: hidden;
@@ -350,21 +186,8 @@
   .openingbody {
     padding-top: 16px;
   }
-  .method {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .method > a:nth-child(3) {
-    border-left: none;
-    padding-left: 0;
-  }
-  .method > a:nth-child(n + 3) {
-    border-top: 1px solid var(--rule);
-  }
 }
 @media (max-width: 560px) {
-  .opening {
-    margin-top: -22px;
-  }
   .skywide {
     display: none;
   }
@@ -376,21 +199,6 @@
   }
   .skyread {
     max-width: 70%;
-  }
-  .method {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .method > a,
-  .method > a:first-child {
-    border-left: none;
-    border-top: 1px solid var(--rule);
-    padding: 16px 0;
-  }
-  .method > a:first-child {
-    border-top: none;
-  }
-  .method p {
-    margin-bottom: 6px;
   }
   .rulehead {
     font-size: 21px;

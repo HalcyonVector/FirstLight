@@ -3,65 +3,63 @@
 @tailwind utilities;
 
 /* ============================================================
-   FirstLight: the sky just before sunrise.
-   Night is deep blue, Day is morning blue-white, and one ember
-   ink marks what is about to rise. Display face: Bricolage Grotesque.
+   FirstLight: every project a row, every day a square.
+   Day is soft butter yellow with brown-black ink, pale where people read
+   and a little stronger behind titles.
    ============================================================ */
 
 :root {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --label: var(--font-inter), system-ui, sans-serif;
+  --sans: var(--font-grotesk), system-ui, sans-serif;
+  --label: var(--sans);
 }
 
-html[data-theme="dusk"] {
+/* The dark strip on the home page: the same ink turned over. */
+.inkband {
   color-scheme: dark;
-  --bg: #1a1431;
-  --bg2: #120d25;
-  --panel: #231b41;
-  --panel2: #2d2352;
-  --fg: #f4f0f2;
-  --dim: #c6bcd8;
-  --dim2: #a094bb;
-  --rule: #31274f;
-  --rule2: #4b3d76;
-  --ember: #ff9a62;
-  --ember2: #f47c48;
-  --emberDeep: #d9603a;
-  --plasma: #7fd3e6;
-  --plasmaDim: #3d6f86;
-  --gain: #86dba0;
-  --loss: #ff8088;
-  --glow: rgba(255, 154, 98, 0.22);
-  --sky0: #120d25;
-  --sky1: #2b1d4c;
-  --ground: #150f2a;
-  --dawn1: rgba(255, 154, 98, 0.42);
-  --dawn2: rgba(214, 94, 146, 0.36);
+  --bg: #1c190f;
+  --bg2: #15130b;
+  --band: #26220f;
+  --panel: #262213;
+  --panel2: #322d1a;
+  --fg: #f5edd3;
+  --dim: #cdc19b;
+  --dim2: #ab9f78;
+  --rule: #39331f;
+  --rule2: #5a5130;
+  --ember: #f0c95a;
+  --ember2: #dfb644;
+  --before: #8d7630;
+  --called: #f5edd3;
+  --hit: #ff7a4a;
+  --plasma: #86cfd8;
+  --plasmaDim: #3d6a70;
+  --gain: #9fd18a;
+  --loss: #ff9087;
+  --glow: transparent;
 }
-html[data-theme="paper"] {
+:root {
   color-scheme: light;
-  --bg: #f8f5f9;
-  --bg2: #efe9f2;
-  --panel: #ffffff;
-  --panel2: #f4eef5;
-  --fg: #161a38;
-  --dim: #4a4f70;
-  --dim2: #646989;
-  --rule: #dfe4f0;
-  --rule2: #c2c9dd;
-  --ember: #bf3f0c;
-  --ember2: #a8350a;
-  --emberDeep: #8f2c08;
-  --plasma: #0e6d88;
-  --plasmaDim: #8fbccb;
-  --gain: #1b7442;
-  --loss: #b92c43;
-  --glow: rgba(191, 63, 12, 0.14);
-  --sky0: #e9dcef;
-  --sky1: #f3e8f2;
-  --ground: #f8f5f9;
-  --dawn1: rgba(255, 158, 94, 0.5);
-  --dawn2: rgba(240, 140, 176, 0.32);
+  --bg: #fbf4de;
+  --bg2: #f5eac4;
+  --band: #f3db88;
+  --panel: #fffbee;
+  --panel2: #f6ebc6;
+  --fg: #2a2109;
+  --dim: #574a20;
+  --dim2: #665728;
+  --rule: #eadcae;
+  --rule2: #cbb567;
+  --ember: #9c340c;
+  --ember2: #822a08;
+  --before: #bd911f;
+  --called: #2a2109;
+  --hit: #d2461b;
+  --plasma: #0d5f73;
+  --plasmaDim: #8fb5b0;
+  --gain: #2b6520;
+  --loss: #a3263a;
+  --glow: transparent;
 }
 
 @layer base {
@@ -76,9 +74,10 @@ html[data-theme="paper"] {
   body {
     background: var(--bg);
     color: var(--fg);
-    font-family: var(--font-inter), system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     transition:
@@ -87,7 +86,7 @@ html[data-theme="paper"] {
   }
   ::selection {
     background: var(--ember2);
-    color: #fff;
+    color: var(--bg);
   }
   ::-webkit-scrollbar {
     width: 9px;
@@ -125,21 +124,11 @@ html[data-theme="paper"] {
 
 @layer components {
   .serif {
-    font-family: var(--font-display), system-ui, sans-serif;
+    font-family: var(--sans);
   }
   .mono {
-    font-family: var(--font-mono), ui-monospace, monospace;
+    font-family: var(--sans);
     font-feature-settings: "tnum";
-  }
-
-  /* ---- atmosphere: every page opens under the same sky ---- */
-  .dawn {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 520px;
-    z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(to bottom, var(--sky1), var(--bg));
   }
 
   /* ---- shell ---- */
@@ -164,35 +153,13 @@ html[data-theme="paper"] {
     gap: 20px;
   }
   .brand {
-    font-family: var(--font-display), sans-serif;
-    font-weight: 800;
+    font-family: var(--sans);
+    font-weight: 700;
     font-size: 25px;
     letter-spacing: -0.015em;
     display: flex;
     align-items: baseline;
     gap: 9px;
-  }
-  .brand .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--ember);
-    box-shadow: 0 0 14px var(--glow);
-    align-self: center;
-    animation: pulse 2.4s ease-in-out infinite;
-  }
-  .brand em {
-    font-style: normal;
-    color: var(--ember);
-  }
-  .issue {
-    font-family: var(--label);
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--dim);
-    text-align: right;
   }
   .tabs {
     display: flex;
@@ -202,9 +169,7 @@ html[data-theme="paper"] {
     padding: 7px 0;
   }
   .tabs a {
-    font-size: 11.5px;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+    font-size: 14px;
     color: var(--dim);
     padding: 6px 12px;
     border-radius: 7px;
@@ -213,7 +178,6 @@ html[data-theme="paper"] {
     position: relative;
   }
   .tabs a,
-  .themebtn,
   .kbd {
     white-space: nowrap;
   }
@@ -232,7 +196,6 @@ html[data-theme="paper"] {
     bottom: -8px;
     height: 2px;
     background: var(--ember);
-    box-shadow: 0 0 10px var(--glow);
   }
   .tabs .spring {
     margin-left: auto;
@@ -241,8 +204,8 @@ html[data-theme="paper"] {
     align-items: center;
   }
   .kbd {
-    font-family: var(--font-mono), monospace;
-    font-size: 11px;
+    font-family: var(--sans);
+    font-size: 13.5px;
     color: var(--dim2);
     border: 1px solid var(--rule2);
     border-radius: 6px;
@@ -258,77 +221,12 @@ html[data-theme="paper"] {
     border-color: var(--ember);
     color: var(--fg);
   }
-  .themebtn {
-    font-family: var(--label);
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--dim);
-    border: 1px solid var(--rule2);
-    border-radius: 6px;
-    padding: 5px 10px;
-    cursor: pointer;
-    background: none;
-    transition: 0.25s var(--ease);
-  }
-  .themebtn:hover {
-    border-color: var(--ember);
-    color: var(--fg);
-  }
-
-  /* ---- static index bar ---- */
-  .indexbar {
-    border-top: 1px solid var(--rule2);
-    border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--panel) 45%, transparent);
-  }
-  .indexbar .irow {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-  }
-  .indexbar .ix {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 8px 20px 8px 0;
-    margin-right: 20px;
-    border-right: 1px solid var(--rule);
-    font-family: var(--label);
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--dim2);
-    white-space: nowrap;
-  }
-  .indexbar .ix:last-child {
-    border-right: none;
-    margin-right: 0;
-  }
-  .indexbar .ix b {
-    font-weight: 700;
-    color: var(--fg);
-    letter-spacing: 0.04em;
-  }
-  .indexbar .ix .up {
-    color: var(--gain);
-    font-weight: 700;
-  }
 
   /* ---- typographic bits ---- */
-  .kicker {
-    font-family: var(--label);
-    font-weight: 500;
-    font-size: 13px;
-    color: var(--ember);
-    margin: 38px 0 10px;
-  }
   .rulehead {
-    font-family: var(--font-display), sans-serif;
+    font-family: var(--sans);
     font-size: 24px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.015em;
     line-height: 1.2;
     color: var(--fg);
@@ -343,22 +241,19 @@ html[data-theme="paper"] {
   }
   .rulehead .meta {
     font-family: var(--label);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 400;
     letter-spacing: 0;
     color: var(--dim2);
   }
   .big {
-    font-family: var(--font-display), sans-serif;
-    font-weight: 800;
-    font-size: clamp(36px, 5.2vw, 60px);
-    line-height: 1.02;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(34px, 4.4vw, 52px);
+    line-height: 1.06;
     letter-spacing: -0.03em;
     max-width: 24ch;
     text-wrap: balance;
-  }
-  .big .ember {
-    color: var(--ember);
   }
   .standfirst {
     font-weight: 400;

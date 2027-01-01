@@ -66,26 +66,12 @@ export function CommandPalette({ open, onClose }: Props) {
         router.push(n.href);
       },
     }));
-    const theme: CmdItem[] =
-      !ql || "theme night day dark light".includes(ql)
-        ? [
-            {
-              key: "act:theme",
-              label: "Toggle theme",
-              sub: "Night / Day",
-              run: () => {
-                window.dispatchEvent(new Event("gti-toggle-theme"));
-                onClose();
-              },
-            },
-          ]
-        : [];
 
     if (ql.length >= 2) {
       const repos = (data?.repos ?? []).map((r) => ({
         key: `repo:${r.id}`,
         label: r.full_name,
-        sub: `${formatDelta(r.stars_gained_week)} stars/wk`,
+        sub: `${formatDelta(r.stars_gained_week)} stars this week`,
         run: () => {
           onClose();
           router.push(`/repos/${r.id}`);
@@ -105,7 +91,7 @@ export function CommandPalette({ open, onClose }: Props) {
             },
           ]
         : [];
-      return [...repos, ...askItem, ...nav, ...theme];
+      return [...repos, ...askItem, ...nav];
     }
 
     const recent = getRecentRepos().map((r) => ({
@@ -117,7 +103,7 @@ export function CommandPalette({ open, onClose }: Props) {
         router.push(`/repos/${r.id}`);
       },
     }));
-    return [...recent, ...nav, ...theme];
+    return [...recent, ...nav];
   }, [q, data, onClose, router]);
 
   useEffect(() => {

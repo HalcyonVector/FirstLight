@@ -25,7 +25,7 @@ export function UpdatedAt({ iso }: { iso: string }) {
       }),
     );
   }, [iso]);
-  return text ? <> · updated {text}</> : null;
+  return text ? <>, updated {text}</> : null;
 }
 
 /** The front-page lead: biggest mover of the week, written up from its AI analysis. */
@@ -49,9 +49,6 @@ export function LeadStory({ repo, hasVelocity }: { repo: RepoCard; hasVelocity: 
 
   return (
     <article className="leadstory">
-      <div className="kicker" style={{ marginTop: 26 }}>
-        Lead story · {hasVelocity ? "this week's biggest mover" : "most starred"}
-      </div>
       {/* Hold the chart's space while it loads, so the headline doesn't jump down when it arrives. */}
       {chartPending ? (
         <div className="leadchart top chartwait" aria-busy="true" />
@@ -70,44 +67,44 @@ export function LeadStory({ repo, hasVelocity }: { repo: RepoCard; hasVelocity: 
           </div>
         )
       )}
-      <h2 className="big">
-        <Link href={`/repos/${repo.id}`}>{repo.name}</Link>{" "}
-        <span className="ember">
+      <div className="leadwords">
+        <h2 className="big">
+          <Link href={`/repos/${repo.id}`}>{repo.name}</Link>{" "}
           {hasVelocity
-            ? `adds ${formatStat(repo.stars_gained_week)} stars in a week.`
-            : "leads the board."}
-        </span>
-      </h2>
-      <p className="standfirst">{repo.description ?? "No description provided."}</p>
-      {why && (
-        <a
-          className="whyline"
-          href={whyLink ?? `/repos/${repo.id}`}
-          target={whyLink ? "_blank" : undefined}
-          rel="noopener noreferrer"
-        >
-          <b>Why:</b> {spikeCauseLine(why)}
-          {why.causes[0]?.kind !== "release" && <> &ldquo;{why.causes[0].title}&rdquo;</>} · +
-          {formatStat(why.gain)} stars on {shortDate(why.date)}
-        </a>
-      )}
-      <div className="byline">
-        <LifecycleChip stage={detail?.lifecycle} />
-        <span>{repo.full_name}</span>
-        {repo.language && <span>{repo.language}</span>}
-        <span>momentum {Math.round(repo.momentum_score)}</span>
-        <span>{formatStat(repo.latest_stars)} stars</span>
+            ? `adds ${formatStat(repo.stars_gained_week)} stars in a week`
+            : "leads the board"}
+        </h2>
+        <p className="standfirst">{repo.description ?? "No description provided."}</p>
+        {why && (
+          <a
+            className="whyline"
+            href={whyLink ?? `/repos/${repo.id}`}
+            target={whyLink ? "_blank" : undefined}
+            rel="noopener noreferrer"
+          >
+            <b>Why:</b> {spikeCauseLine(why)}
+            {why.causes[0]?.kind !== "release" && <> &ldquo;{why.causes[0].title}&rdquo;</>}, adding{" "}
+            {formatStat(why.gain)} stars on {shortDate(why.date)}
+          </a>
+        )}
+        <div className="byline">
+          <LifecycleChip stage={detail?.lifecycle} />
+          <span>{repo.full_name}</span>
+          {repo.language && <span>{repo.language}</span>}
+          <span>momentum {Math.round(repo.momentum_score)}</span>
+          <span>{formatStat(repo.latest_stars)} stars</span>
+        </div>
+        <p className="leadtext">
+          {insight?.why_growing ??
+            (hasVelocity
+              ? `${repo.full_name} gained ${formatStat(repo.stars_gained_week)} stars in the last seven days, more than any other repository we track.`
+              : `${repo.full_name} has ${formatStat(repo.latest_stars)} stars. Weekly velocity appears after a second daily snapshot.`)}
+        </p>
+        {insight?.verdict && <div className="verdict">&ldquo;{insight.verdict}&rdquo;</div>}
+        <Link className="readmore" href={`/repos/${repo.id}`}>
+          Read the full analysis
+        </Link>
       </div>
-      <p className="drop">
-        {insight?.why_growing ??
-          (hasVelocity
-            ? `${repo.full_name} gained ${formatStat(repo.stars_gained_week)} stars in the last seven days, more than any other repository we track.`
-            : `${repo.full_name} has ${formatStat(repo.latest_stars)} stars. Weekly velocity appears after a second daily snapshot.`)}
-      </p>
-      {insight?.verdict && <div className="verdict">&ldquo;{insight.verdict}&rdquo;</div>}
-      <Link className="readmore" href={`/repos/${repo.id}`}>
-        Read the full analysis →
-      </Link>
     </article>
   );
 }
@@ -117,13 +114,13 @@ export function Story({ repo, rank, spark }: { repo: RepoCard; rank: number; spa
     <Link className="story" href={`/repos/${repo.id}`}>
       <div className="skick">
         No. {rank}
-        {repo.language ? ` · ${repo.language}` : ""}
+        {repo.language ? `, ${repo.language}` : ""}
       </div>
       <h3>{repo.name}</h3>
       <p>{repo.verdict ?? repo.description ?? "No description provided."}</p>
       <div className="smeta">
         <span>
-          <b>{formatDelta(repo.stars_gained_week)}</b> this week · momentum{" "}
+          <b>{formatDelta(repo.stars_gained_week)}</b> this week, momentum{" "}
           {Math.round(repo.momentum_score)}
         </span>
         <Sparkline values={spark ?? []} width={70} height={22} color="var(--gain)" />
@@ -146,7 +143,7 @@ export function CallsBox() {
       <div className="rulehead">
         Breakout calls{" "}
         <Link className="meta" href="/breakouts">
-          track record →
+          track record
         </Link>
       </div>
       {rec && rec.hits + rec.misses > 0 && (
@@ -190,7 +187,7 @@ export function ShippedBox() {
       <div className="rulehead">
         What shipped{" "}
         <Link className="meta" href="/this-week">
-          this week →
+          this week
         </Link>
       </div>
       {shipped.length ? (
@@ -238,12 +235,12 @@ export function WhyTheyJumped() {
                 <span className={`ck ${c.kind}`}>
                   {c.kind === "release"
                     ? "Release"
-                    : `${CAUSE_LABEL[c.kind]} · ${formatStat(c.points ?? 0)} ${c.kind === "bluesky" ? "likes" : "pts"}`}
+                    : `${CAUSE_LABEL[c.kind]}, ${formatStat(c.points ?? 0)} ${c.kind === "bluesky" ? "likes" : "pts"}`}
                 </span>{" "}
                 {c.title}
               </div>
               <div className="jd">
-                {shortDate(s.date)} · usually {formatStat(s.baseline)}/day
+                {shortDate(s.date)}, usually {formatStat(s.baseline)}/day
               </div>
             </Link>
           );

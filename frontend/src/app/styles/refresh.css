@@ -84,7 +84,7 @@
   border-top: 1px solid var(--rule2);
   padding: 34px 0 26px;
   background: color-mix(in srgb, var(--panel) 45%, transparent);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--dim);
 }
 .footgrid {
@@ -95,9 +95,7 @@
 .sitefoot h4 {
   font-family: var(--label);
   font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--fg);
   border-bottom: 1px solid var(--rule2);
   padding-bottom: 9px;
@@ -112,7 +110,7 @@
 }
 .sitefoot .fnote {
   color: var(--dim2);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .sitefoot ul {
   list-style: none;
@@ -126,7 +124,7 @@
 }
 .sitefoot li span {
   color: var(--dim2);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 .sitefoot li a {
   justify-self: start;
@@ -149,7 +147,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--rule2);
   font-family: var(--label);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .footbar strong {
   color: var(--fg);
@@ -202,8 +200,7 @@
     top: 50%;
     transform: translateY(-50%);
   }
-  .mtools .msearch,
-  .mtools .mtheme {
+  .mtools .msearch {
     display: block;
     position: static;
     width: 38px;
@@ -245,7 +242,7 @@
     padding: 5px 0;
     border-radius: 10px;
     color: var(--dim2);
-    font-size: 11px;
+    font-size: 13.5px;
     font-weight: 500;
   }
   .bnav a.on {
@@ -272,7 +269,7 @@
     background: none;
     color: var(--dim);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     cursor: pointer;
   }
   .showmore:hover {

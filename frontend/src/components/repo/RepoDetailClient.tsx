@@ -69,7 +69,7 @@ export function RepoDetailClient({ id }: { id: number }) {
     return (
       <div className="fade-up">
         <Link className="crumb" href="/" style={{ display: "inline-block", marginTop: 34 }}>
-          ← Dashboard
+          Back to the dashboard
         </Link>
         <div className="note">Repository not found, or the backend is unavailable.</div>
       </div>
@@ -111,7 +111,7 @@ export function RepoDetailClient({ id }: { id: number }) {
     anomaly ? "large star jump with almost no fork, contributor or commit growth" : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 
   const momentumSeries = weekly.map((w) => w.momentum_score);
   const weekLabels = weekly.map((w) => `Week of ${shortDate(w.week_start)}`);
@@ -119,7 +119,7 @@ export function RepoDetailClient({ id }: { id: number }) {
 
   return (
     <div className="fade-up">
-      <div className="rhero">
+      <header className="pagehead rhero">
         <div className="crumb">
           <Link href="/">Dashboard</Link> / <Link href="/repositories">Repositories</Link>
         </div>
@@ -148,9 +148,9 @@ export function RepoDetailClient({ id }: { id: number }) {
           )}
           {repo.license && <span>{repo.license}</span>}
           {repo.github_created_at && (
-            <span>◇ Created {new Date(repo.github_created_at).getFullYear()}</span>
+            <span>Created {new Date(repo.github_created_at).getFullYear()}</span>
           )}
-          {repo.last_synced_at && <span>↻ Synced {relativeTime(repo.last_synced_at)}</span>}
+          {repo.last_synced_at && <span>Synced {relativeTime(repo.last_synced_at)}</span>}
           <LifecycleChip stage={repo.lifecycle} />
           {repo.categories[0] && (
             <Link className="aitag" href={`/trends/${repo.categories[0].slug}`}>
@@ -163,24 +163,24 @@ export function RepoDetailClient({ id }: { id: number }) {
         </div>
         {repo.breakout_call && <CallNote call={repo.breakout_call} />}
         <p className="sigwhy">{signalWhy}</p>
-      </div>
 
-      <div className="metrics">
-        <Metric
-          v={formatStat(repo.latest_stars)}
-          d="Stars"
-          chg={`${formatDelta(repo.stars_gained_week)} / wk`}
-          ember
-        />
-        <Metric v={formatStat(repo.latest_forks)} d="Forks" chg="" />
-        <Metric v={contributors ? formatStat(contributors) : "—"} d="Contributors" chg="" />
-        <Metric
-          v={String(Math.round(repo.momentum_score))}
-          d="Momentum"
-          chg={`${formatDelta(repo.stars_gained_today)} today`}
-          ember
-        />
-      </div>
+        <div className="metrics">
+          <Metric
+            v={formatStat(repo.latest_stars)}
+            d="Stars"
+            chg={`${formatDelta(repo.stars_gained_week)} this week`}
+            ember
+          />
+          <Metric v={formatStat(repo.latest_forks)} d="Forks" chg="" />
+          <Metric v={contributors ? formatStat(contributors) : "—"} d="Contributors" chg="" />
+          <Metric
+            v={String(Math.round(repo.momentum_score))}
+            d="Momentum"
+            chg={`${formatDelta(repo.stars_gained_today)} today`}
+            ember
+          />
+        </div>
+      </header>
 
       <div className="chartcard herochart">
         <h4>
@@ -278,7 +278,7 @@ export function RepoDetailClient({ id }: { id: number }) {
             AI Analyst
             <span className="meta">
               {insight
-                ? `${insight.model_used ?? "llm"} · written ${relativeTime(insight.generated_at)}`
+                ? `${insight.model_used ?? "llm"}, written ${relativeTime(insight.generated_at)}`
                 : "pending"}
             </span>
           </div>
@@ -346,13 +346,11 @@ export function RepoDetailClient({ id }: { id: number }) {
       {(similar?.similar?.length ?? 0) > 0 && (
         <>
           <div className="rulehead">
-            Similar Repositories <span className="meta">shared categories</span>
+            Similar repositories <span className="meta">shared categories</span>
           </div>
-          {similar!.similar.map((r) => (
+          {similar!.similar.map((r, i) => (
             <Link key={r.id} className="lentry" href={`/repos/${r.id}`}>
-              <div className="rk" style={{ fontSize: 15 }}>
-                →
-              </div>
+              <div className="rk">{i + 1}</div>
               <div>
                 <div className="nm">
                   {r.full_name}
@@ -362,7 +360,7 @@ export function RepoDetailClient({ id }: { id: number }) {
               </div>
               <div className="rt">
                 <div className="gv">{formatDelta(r.stars_gained_week)}</div>
-                <div className="gl">stars/wk · {Math.round(r.momentum_score)}</div>
+                <div className="gl">stars this week, {Math.round(r.momentum_score)}</div>
               </div>
             </Link>
           ))}
@@ -391,11 +389,11 @@ export function RepoDetailClient({ id }: { id: number }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Homepage ↗
+            Homepage
           </a>
         )}
         <a className="watchbtn on" href={githubUrl} target="_blank" rel="noopener noreferrer">
-          GitHub ↗
+          GitHub
         </a>
       </div>
 
@@ -405,7 +403,7 @@ export function RepoDetailClient({ id }: { id: number }) {
           {repo.last_synced_at
             ? `Last synced ${relativeTime(repo.last_synced_at)}`
             : "Not synced yet"}
-          {" · "}
+          {", "}
           <BadgeCopy id={repo.id} />
         </div>
       </div>

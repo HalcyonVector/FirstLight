@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import Link from "next/link";
 import { getRepositories, getLanguages } from "@/lib/api";
-import { formatStat, formatDelta, getLanguageColor } from "@/lib/utils";
+import { formatStat, formatDelta } from "@/lib/utils";
 import { Sparkline } from "@/components/shared/Sparkline";
 import { useSparklines } from "@/hooks/useSparklines";
 
@@ -69,14 +69,13 @@ export function RepositoriesClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Every tracked repository</div>
-      <h1 className="big">
-        The <span className="ember">index.</span>
-      </h1>
-      <p className="standfirst">
-        {totalLabel} under watch. Sort by velocity or footprint, filter by language, and page
-        through the whole board.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Every tracked repository</h1>
+        <p className="standfirst">
+          {totalLabel} under watch. Sort by velocity or footprint, filter by language, and page
+          through the whole board.
+        </p>
+      </header>
 
       <div className="filters" style={{ marginTop: 22 }}>
         {SORTS.map((s) => (
@@ -100,7 +99,7 @@ export function RepositoriesClient() {
           </button>
         ))}
         <Link className="chip" href="/languages">
-          All languages →
+          All languages
         </Link>
       </div>
 
@@ -108,7 +107,7 @@ export function RepositoriesClient() {
         {sortLabel}
         <span className="meta">
           {data ? `page ${page} of ${pages}` : `page ${page}`}
-          {isFetching ? " · updating…" : ""}
+          {isFetching ? ", updating…" : ""}
         </span>
       </div>
 
@@ -128,11 +127,7 @@ export function RepositoriesClient() {
               <div>
                 <div className="nm">
                   {r.full_name}
-                  {r.language && (
-                    <span className="lang" style={{ color: getLanguageColor(r.language) }}>
-                      {r.language}
-                    </span>
-                  )}
+                  {r.language && <span className="lang">{r.language}</span>}
                 </div>
                 <div className="ds">{r.description ?? "No description provided."}</div>
               </div>
@@ -149,7 +144,7 @@ export function RepositoriesClient() {
                 )}
                 <div className="gv">{formatDelta(r.stars_gained_week)}</div>
                 <div className="gl">
-                  {formatStat(r.latest_stars)} ★ · {Math.round(r.momentum_score)}
+                  {formatStat(r.latest_stars)} ★, {Math.round(r.momentum_score)}
                 </div>
               </div>
             </Link>
@@ -163,7 +158,7 @@ export function RepositoriesClient() {
           disabled={page <= 1}
           onClick={() => setParam({ page: page - 1 })}
         >
-          ← Prev
+          Previous
         </button>
         <span className="pagerinfo">{data ? `${page} / ${pages}` : page}</span>
         <button
@@ -171,13 +166,13 @@ export function RepositoriesClient() {
           disabled={page >= pages}
           onClick={() => setParam({ page: page + 1 })}
         >
-          Next →
+          Next
         </button>
       </div>
 
       <div className="foot">
         <div className="fb">{totalLabel}</div>
-        <div className="fm">20 per page · refreshed every 6 hours</div>
+        <div className="fm">20 per page, refreshed every 6 hours</div>
       </div>
     </div>
   );

@@ -1,27 +1,12 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import { Familjen_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/layout/Providers";
 import { AppShell } from "@/components/layout/AppShell";
 
-const display = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "800"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const grotesk = Familjen_Grotesk({
+  variable: "--font-grotesk",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
@@ -40,7 +25,7 @@ export const metadata: Metadata = {
   ),
   title: {
     default: "FirstLight",
-    template: "%s · FirstLight",
+    template: "%s, FirstLight",
   },
   description:
     "See open source early. FirstLight tracks trending GitHub repositories, explains why they are growing, and calls breakouts before they hit the top lists.",
@@ -49,21 +34,10 @@ export const metadata: Metadata = {
   alternates: { types: { "application/rss+xml": "/rss.xml" } },
 };
 
-// Runs before paint to apply the saved theme (or the OS light/dark setting on a
-// first visit) and avoid a flash of the default.
-const themeScript = `(function(){try{var t=localStorage.getItem('gti:theme');if(t!=='dusk'&&t!=='paper'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'paper':'dusk';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dusk" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body
-        className={`${display.variable} ${inter.variable} ${jetbrains.variable}`}
-        suppressHydrationWarning
-      >
-        <div className="dawn" aria-hidden="true" />
+    <html lang="en" className={grotesk.variable}>
+      <body suppressHydrationWarning>
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

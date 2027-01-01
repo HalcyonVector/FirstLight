@@ -21,7 +21,7 @@ const ICONS: Record<string, React.ReactNode> = {
 // `also` lists other routes that live under the same tab.
 const NAV = [
   { href: "/", label: "Dashboard", short: "Home", icon: "home" },
-  { href: "/this-week", label: "This Week", short: "Week", icon: "week" },
+  { href: "/this-week", label: "This week", short: "Week", icon: "week" },
   { href: "/trends", label: "Trends", short: "Trends", icon: "trends", also: ["/radar"] },
   {
     href: "/repositories",
@@ -31,19 +31,12 @@ const NAV = [
     also: ["/languages", "/repos/", "/compare"],
   },
   { href: "/breakouts", label: "Breakouts", short: "Calls", icon: "breakouts" },
-  { href: "/for-you", label: "For You", short: "For you", icon: "you", also: ["/watchlist"] },
+  { href: "/for-you", label: "For you", short: "For you", icon: "you", also: ["/watchlist"] },
 ];
-
-type Theme = "dusk" | "paper";
-
-function currentTheme(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "paper" ? "paper" : "dusk";
-}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>("dusk");
   const [shortcut, setShortcut] = useState("Ctrl K");
 
   useEffect(() => {
@@ -57,39 +50,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // The pre-paint script in layout.tsx has already set data-theme; mirror it here.
   useEffect(() => {
-    setTheme(currentTheme());
     if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘K");
   }, []);
-
-  function applyTheme(next: Theme) {
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      window.localStorage.setItem("gti:theme", next);
-    } catch {
-      /* ignore */
-    }
-  }
-  function toggleTheme() {
-    applyTheme(currentTheme() === "dusk" ? "paper" : "dusk");
-  }
-
-  // The command palette requests a theme toggle via a window event
-  useEffect(() => {
-    window.addEventListener("gti-toggle-theme", toggleTheme);
-    return () => window.removeEventListener("gti-toggle-theme", toggleTheme);
-    // toggleTheme only calls stable setters, so subscribing once is enough
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const dateLine = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 
   const isActive = (n: (typeof NAV)[number]) =>
     n.href === "/"
@@ -103,17 +66,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="masthead">
             <Link href="/" className="brand">
               <LogoMark size={24} />
-              <span>
-                First<em>Light</em>
-              </span>
+              <span>FirstLight</span>
             </Link>
-            <div className="issue" suppressHydrationWarning>
-              {dateLine}
-            </div>
             <div className="mtools">
-              <button className="mtheme" onClick={toggleTheme} aria-label="Toggle color theme">
-                {theme === "dusk" ? "◐" : "◑"}
-              </button>
               <button className="msearch" onClick={() => setCmdOpen(true)} aria-label="Open search">
                 ⌕
               </button>
@@ -126,9 +81,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
             <div className="spring">
-              <button className="themebtn" onClick={toggleTheme} aria-label="Toggle color theme">
-                {theme === "dusk" ? "◐ Night" : "◑ Day"}
-              </button>
               <button className="kbd" onClick={() => setCmdOpen(true)} aria-label="Open search">
                 Search <span suppressHydrationWarning>{shortcut}</span>
               </button>

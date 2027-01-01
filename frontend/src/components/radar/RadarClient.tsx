@@ -24,14 +24,13 @@ export function RadarClient() {
 
   return (
     <div className="fade-up">
-      <div className="kicker">Technology Radar · live</div>
-      <h1 className="big">
-        The <span className="ember">radar.</span>
-      </h1>
-      <p className="standfirst">
-        One glance: what&apos;s accelerating, what&apos;s holding, what&apos;s fading. Distance from
-        center is momentum; the dashed ring is the 65-point breakout line.
-      </p>
+      <header className="pagehead">
+        <h1 className="big">Technology radar</h1>
+        <p className="standfirst">
+          One glance: what&apos;s accelerating, what&apos;s holding, what&apos;s fading. Distance
+          from center is momentum; the dashed ring is the 65-point breakout line.
+        </p>
+      </header>
       <TrendsViewTabs active="radar" />
 
       <div className="radarwrap">
@@ -165,7 +164,7 @@ function RadarChart({ points }: { points: RadarCategory[] }) {
               y={ly.toFixed(1)}
               fill="var(--dim)"
               fontSize="8.5"
-              fontFamily="var(--font-mono), monospace"
+              fontFamily="var(--sans)"
               textAnchor={anchor}
               dominantBaseline="middle"
             >
@@ -205,8 +204,8 @@ function Rail({
             <Link key={c.category.id} className="ri" href={`/trends/${c.category.slug}`}>
               <div className="rn">{c.category.name}</div>
               <div className="rm">
-                {Math.round(c.momentum_score)} momentum · {formatDelta(c.change_vs_last_week)} wow ·{" "}
-                {formatCount(c.repo_count)} repos
+                {Math.round(c.momentum_score)} momentum, {formatDelta(c.change_vs_last_week)} on
+                last week, {formatCount(c.repo_count)} repos
               </div>
             </Link>
           ))}

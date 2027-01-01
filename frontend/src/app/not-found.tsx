@@ -12,7 +12,7 @@ export default function NotFound() {
       </p>
       <div style={{ marginTop: 22 }}>
         <Link className="watchbtn on" href="/">
-          ← Back to the dashboard
+          Back to the dashboard
         </Link>
       </div>
     </div>
