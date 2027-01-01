@@ -42,7 +42,7 @@ def _card(row) -> dict:
 
 @router.get("/calls")
 async def get_calls(db: AsyncSession = Depends(get_db)):
-    cached = await cache_get("calls:v2")
+    cached = await cache_get("calls:v3")
     if cached:
         return cached
     try:
@@ -65,7 +65,7 @@ async def get_calls(db: AsyncSession = Depends(get_db)):
             "live_calibration": {"n": 0, "bins": [], "brier": None},
             "model": None,
         }
-    await cache_set("calls:v2", data, settings.CACHE_TTL_DASHBOARD)
+    await cache_set("calls:v3", data, settings.CACHE_TTL_DASHBOARD)
     return data
 
 

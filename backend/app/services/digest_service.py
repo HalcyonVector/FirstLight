@@ -4,7 +4,7 @@ and the This Week page (/api/v1/digest), so both always show the same thing.
 Also the breakout-call track record.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -179,6 +179,28 @@ async def fetch_week_signals(session: AsyncSession) -> dict:
     return out
 
 
+# The home page draws this many calls, over this many days.
+GRID_CALLS = 20
+GRID_DAYS = 30
+
+
+async def daily_stars(session: AsyncSession, ids: list[int], since: date) -> dict[int, list[list]]:
+    """Stars gained each day since a date, per repository: {id: [[date, gained], ...]}, oldest first."""
+    if not ids:
+        return {}
+    rows = await session.execute(
+        text(
+            "SELECT repository_id, date, stars_gained FROM daily_metrics "
+            "WHERE repository_id = ANY(:ids) AND date >= :since ORDER BY date"
+        ),
+        {"ids": ids, "since": since},
+    )
+    days: dict[int, list[list]] = {}
+    for r in rows:
+        days.setdefault(r.repository_id, []).append([r.date, int(r.stars_gained or 0)])
+    return days
+
+
 async def call_record(session: AsyncSession) -> dict:
     """
     Every breakout call with its outcome. A call is a hit once the repo reaches
@@ -200,6 +222,7 @@ async def call_record(session: AsyncSession) -> dict:
         )
     ).fetchall()
     today = datetime.now(UTC).date()
+    days = await daily_stars(session, [r.id for r in rows[:GRID_CALLS]], today - timedelta(days=GRID_DAYS))
     calls, hits, misses, leads = [], 0, 0, []
     scored: list[tuple[float, int]] = []  # (odds, came true) for resolved calls that had odds
     for r in rows:
@@ -232,6 +255,7 @@ async def call_record(session: AsyncSession) -> dict:
                 "best_rank": r.best_rank,
                 "lead_days": (r.hit_on - r.called_on).days if r.hit_on else None,
                 "prob": float(r.prob) if r.prob is not None else None,
+                "days": days.get(r.id, []),
             }
         )
     resolved = hits + misses

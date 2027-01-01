@@ -5,7 +5,7 @@ one; locally, set TEST_DATABASE_URL to a throwaway database or these skip.
 
 import asyncio
 import os
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import text
@@ -14,6 +14,7 @@ from sqlalchemy.pool import NullPool
 
 from app.api.v1.repositories import list_repositories
 from app.core.schema_upgrade import ensure_schema
+from app.services.digest_service import call_record, daily_stars
 from app.workers.enrichment import _growth_rows
 from app.workers.explainers import BACKTEST_SQL
 
@@ -88,6 +89,48 @@ def test_backtest_uses_the_same_baseline():
         ).fetchall()
         assert [r.rid for r in rows] == [2]
         assert float(rows[0].accel) >= 2.5
+
+    run(check)
+
+
+def test_daily_stars_are_grouped_by_repo_from_the_given_day():
+    async def check(s):
+        await add_repo(s, 1, [0, 5, 7])
+        await add_repo(s, 2, [0, 9])
+        await add_repo(s, 3, [0, 4, 4])
+        second = START + timedelta(days=1)
+        assert await daily_stars(s, [1, 2], second) == {
+            1: [[second, 5], [second + timedelta(days=1), 7]],
+            2: [[second, 9]],
+        }
+        assert await daily_stars(s, [], second) == {}
+
+    run(check)
+
+
+def test_each_call_carries_its_recent_daily_stars():
+    async def check(s):
+        today = datetime.now(UTC).date()
+        await add_repo(s, 1, [])
+        await add_repo(s, 2, [])
+        for day, gained in [(today - timedelta(days=40), 3), (today - timedelta(days=1), 12)]:
+            await s.execute(
+                text(
+                    "INSERT INTO daily_metrics (repository_id, date, stars_total, stars_gained) VALUES (1, :d, 1, :g)"
+                ),
+                {"d": day, "g": gained},
+            )
+        for rid in (1, 2):
+            await s.execute(
+                text(
+                    "INSERT INTO breakout_calls (repository_id, called_on, stars_at_call, gain7_at_call, accel) "
+                    "VALUES (:r, :d, 1000, 200, 4)"
+                ),
+                {"r": rid, "d": today - timedelta(days=2)},
+            )
+        days = {c["id"]: c["days"] for c in (await call_record(s))["calls"]}
+        # The 40-day-old count is outside the window, and a repo with no counts gets an empty list.
+        assert days == {1: [[today - timedelta(days=1), 12]], 2: []}
 
     run(check)
 
